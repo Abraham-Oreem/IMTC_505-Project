@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(Rigidbody))]
 public class GrabbableObject : MonoBehaviour, IGrabbable
@@ -8,10 +9,19 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     [SerializeField] protected Pose holdOffsetRight = Pose.identity;
     [SerializeField] protected float flyToHandTime = 0.15f;
 
+    [Header("Highlight")]
+    [SerializeField] private List<Renderer> highlightRenderers = new List<Renderer>();
+    [SerializeField] private Color hoverColor = new Color(0.1f, 0.45f, 1f);
+    [SerializeField] private float emissionIntensity = 2.5f;
+
+    private Highlighter highlighter;
+    private int hoverCount;
+
+    public bool IsHeld => holder != null;
     protected Rigidbody rb;
 
     private HandInteractor holder;
-    private Vector3 localPosition;      
+    private Vector3 localPosition;
     private Quaternion localRotation;
 
     private Vector3 grabStartPosition;
@@ -22,13 +32,36 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     {
         rb = GetComponent<Rigidbody>();
         rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+        if (highlightRenderers.Count == 0)
+            highlightRenderers.AddRange(GetComponentsInChildren<Renderer>());
+
+        highlighter = new Highlighter(highlightRenderers, hoverColor, emissionIntensity);
     }
 
+    protected virtual void OnDestroy()
+    {
+        highlighter?.Dispose();
+    }
+
+    public virtual void OnHoverEnter(HandInteractor hand)
+    {
+        hoverCount++;
+        if (hoverCount == 1 && highlighter != null)
+            highlighter.HighlightOn();
+    }
+
+    public virtual void OnHoverExit(HandInteractor hand)
+    {
+        hoverCount = Mathf.Max(0, hoverCount - 1);
+        if (hoverCount == 0 && highlighter != null)
+            highlighter.HighlightOff();
+    }
     public virtual void OnGrab(HandInteractor hand)
     {
         holder = hand;
         rb.isKinematic = true;
-
+        rb.detectCollisions = false;
         if (snapToHand)
         {
             Pose offset = hand.Hand == Hand.Left ? holdOffsetLeft : holdOffsetRight;
@@ -37,7 +70,7 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
         }
         else
         {
-            localPosition = hand.transform.InverseTransformPoint(transform.position);
+            localPosition = Vector3.zero;
             localRotation = Quaternion.Inverse(hand.transform.rotation) * transform.rotation;
         }
 
@@ -50,6 +83,7 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     {
         holder = null;
         rb.isKinematic = false;
+        rb.detectCollisions = true;
         rb.linearVelocity = velocity;
     }
 
