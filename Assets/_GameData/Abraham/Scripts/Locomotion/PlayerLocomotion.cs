@@ -1,16 +1,193 @@
+using System;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Comfort;
 
-public class PlayerLocomotion : MonoBehaviour
+public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("References")]
+    [SerializeField] private Transform head;             
+    [SerializeField] private Transform rightController;   
+    [SerializeField] private LineRenderer teleportLine;   
+    [SerializeField] private TunnelingVignetteController vignetteController;
+
+    [Header("Vignette Settings")]
+    [SerializeField] private VignetteParameters vignetteSettings = new VignetteParameters();
+
+    [Header("Snap Turn")]
+    [SerializeField] private float turnAngle = 20f;
+    [SerializeField] private float turnThreshold = 0.7f;
+    [SerializeField] private float resetThreshold = 0.3f;
+
+    [Header("Teleport")]
+    [SerializeField] private float aimThreshold = 0.7f;
+    [SerializeField] private float arcSpeed = 8f;
+    [SerializeField] private int arcSegments = 30;
+    [SerializeField] private float segmentTime = 0.05f;
+    [SerializeField] private LayerMask teleportLayers = ~0;
+    [SerializeField] private float maxSlopeAngle = 30f;
+    [SerializeField] private Color validColor = Color.green;
+    [SerializeField] private Color invalidColor = Color.red;
+    public VignetteParameters vignetteParameters => vignetteSettings;
+
+    private bool turnReady = true;
+    private bool isAiming = false;
+    private bool hasValidTarget = false;
+    private Vector3 teleportTarget;
+    private bool isBusy = false;
+    private Vector3[] arcPoints;
+
+    private bool canMove = true;
+
+    private void Start()
     {
-        
+        arcPoints = new Vector3[arcSegments + 1];
+        teleportLine.enabled = false;
+        EnableMovment();
     }
 
-    // Update is called once per frame
-    void Update()
+    public void EnableMovment()
     {
-        
+        canMove = true;
+    }
+
+    public void DisableMovement()
+    {
+        canMove = false;
+    }
+
+    private void Update()
+    {
+        if(!canMove) return;
+        if (isBusy) return;
+
+        Vector2 stick = GameManager.Instance.VRInput.RightJoystick;
+
+        HandleTeleport(stick);
+
+        if (!isAiming)
+        {
+            HandleSnapTurn(stick);
+        }
+    }
+
+    private IEnumerator MoveWithVignette(Action move)
+    {
+        isBusy = true;
+
+        if (vignetteController != null)
+        {
+            vignetteController.BeginTunnelingVignette(this);
+
+            yield return new WaitForSecondsRealtime(vignetteSettings.easeInTime);
+        }
+
+        move();   
+
+        if (vignetteController != null)
+        {
+            vignetteController.EndTunnelingVignette(this);
+        }
+
+        isBusy = false;
+    }
+
+
+    private void HandleSnapTurn(Vector2 stick)
+    {
+        if (turnReady)
+        {
+            if (stick.x > turnThreshold)
+            {
+                turnReady = false;
+                StartCoroutine(MoveWithVignette(() =>
+                    transform.RotateAround(head.position, Vector3.up, turnAngle)));
+            }
+            else if (stick.x < -turnThreshold)
+            {
+                turnReady = false;
+                StartCoroutine(MoveWithVignette(() =>
+                    transform.RotateAround(head.position, Vector3.up, -turnAngle)));
+            }
+        }
+        else if (Mathf.Abs(stick.x) < resetThreshold)
+        {
+            turnReady = true;
+        }
+    }
+
+
+    private void HandleTeleport(Vector2 stick)
+    {
+        if (!isAiming)
+        {
+            if (stick.y > aimThreshold) isAiming = true;
+            else return;
+        }
+
+        if (stick.magnitude < resetThreshold)
+        {
+            isAiming = false;
+            teleportLine.enabled = false;
+
+            if (hasValidTarget)
+            {
+                Vector3 target = teleportTarget;
+                StartCoroutine(MoveWithVignette(() => TeleportTo(target)));
+            }
+            return;
+        }
+
+        UpdateArc();
+    }
+
+    private void TeleportTo(Vector3 target)
+    {
+        Vector3 headOffset = head.position - transform.position;
+        headOffset.y = 0f;
+        transform.position = target - headOffset;
+    }
+
+    private void UpdateArc()
+    {
+        Vector3 position = rightController.position;
+        Vector3 velocity = - rightController.forward * arcSpeed;
+
+        arcPoints[0] = position;
+        int pointCount = 1;
+        hasValidTarget = false;
+
+        for (int i = 0; i < arcSegments; i++)
+        {
+            Vector3 nextPosition = position + velocity * segmentTime;
+            velocity += Physics.gravity * segmentTime;
+
+            if (Physics.Linecast(position, nextPosition, out RaycastHit hit,
+                                 teleportLayers, QueryTriggerInteraction.Ignore))
+            {
+                arcPoints[pointCount++] = hit.point;
+
+                if (Vector3.Angle(hit.normal, Vector3.up) <= maxSlopeAngle)
+                {
+                    hasValidTarget = true;
+                    teleportTarget = hit.point;
+                }
+                break;
+            }
+
+            arcPoints[pointCount++] = nextPosition;
+            position = nextPosition;
+        }
+
+        teleportLine.enabled = true;
+        teleportLine.positionCount = pointCount;
+        for (int i = 0; i < pointCount; i++)
+        {
+            teleportLine.SetPosition(i, arcPoints[i]);
+        }
+
+        Color c = hasValidTarget ? validColor : invalidColor;
+        teleportLine.startColor = c;
+        teleportLine.endColor = c;
     }
 }
