@@ -5,8 +5,8 @@ using Object = UnityEngine.Object;
 
 public class Highlighter : IDisposable
 {
-    private static readonly int BaseColorId     = Shader.PropertyToID("_BaseColor");     
-    private static readonly int ColorId         = Shader.PropertyToID("_Color");         
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
     private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
     private const string EmissionKeyword = "_EMISSION";
 
@@ -28,6 +28,11 @@ public class Highlighter : IDisposable
     private readonly float emissionIntensity;
 
     public bool IsHighlighted { get; private set; }
+
+    public static readonly Color DefaultHoverColor = new Color(0.1f, 0.5f, 1f); 
+    public const float DefaultEmissionIntensity = 2.5f;
+    public Highlighter(IEnumerable<Renderer> renderers): this(renderers, DefaultHoverColor, DefaultEmissionIntensity)
+    {}
 
     public Highlighter(IEnumerable<Renderer> renderers, Color hoverColor, float emissionIntensity)
     {
@@ -74,7 +79,7 @@ public class Highlighter : IDisposable
 
     public void HighlightOn()
     {
-        if (IsHighlighted) return;   
+        if (IsHighlighted) return;
         IsHighlighted = true;
 
         foreach (MaterialState state in states)
@@ -92,7 +97,7 @@ public class Highlighter : IDisposable
 
     public void HighlightOff()
     {
-        if (!IsHighlighted) return;  
+        if (!IsHighlighted) return;
         IsHighlighted = false;
 
         foreach (MaterialState state in states)

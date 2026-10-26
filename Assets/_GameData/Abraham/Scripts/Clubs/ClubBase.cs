@@ -1,4 +1,6 @@
 using System.Collections;
+using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
@@ -6,7 +8,9 @@ public abstract class ClubBase : MonoBehaviour
 {
     [SerializeField] protected ClubData data;
     [SerializeField] private ClubInfoPanel infoPanel;
-    [SerializeField] private float introDuration = 2f;
+
+    [SerializeField] private TMP_Text clubTitle;
+
 
     public ClubData Data => data;
 
@@ -15,6 +19,11 @@ public abstract class ClubBase : MonoBehaviour
 
     private bool confirmPressed;
 
+    private void Start()
+    {
+        clubTitle.text = data.title;
+        
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -41,11 +50,11 @@ public abstract class ClubBase : MonoBehaviour
     private IEnumerator RunIntroAndInstructions()
     {
         state = ClubState.Intro;
-        infoPanel?.Show(data.title, "");
-        yield return new WaitForSeconds(introDuration);
+        infoPanel?.Show(data.title, "",null);
+        yield return new WaitForSeconds(5);
 
         state = ClubState.Instructions;
-        infoPanel?.Show(data.title, data.instructions + "\n\nPress B to start");
+        infoPanel?.Show(data.title, data.instructions + "\n\nPress B to start",null);
 
         confirmPressed = false;
         GameManager.Instance.VRInput.RightSecondaryPressed += OnConfirmPressed;
@@ -82,6 +91,6 @@ public abstract class ClubBase : MonoBehaviour
     {
         state = ClubState.Complete;
         GameManager.Instance.MarkClubComplete(data.id);
-        infoPanel?.Show(data.title, "Complete!");
+        infoPanel?.Show(data.title, "Complete!",null);
     }
 }

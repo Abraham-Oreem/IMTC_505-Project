@@ -3,7 +3,10 @@ public enum ClubID
 {
     Cornhole,
     TableTennis,
-    Debate
+    Debate,
+    Motorsport,
+    Fraternity,
+    VideoGame
 }
 
 public enum ClubState
