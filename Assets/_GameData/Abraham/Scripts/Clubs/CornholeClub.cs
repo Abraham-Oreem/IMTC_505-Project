@@ -11,4 +11,9 @@ public class CornholeClub : ClubBase
     {
         throw new System.NotImplementedException();
     }
+
+    protected override void OnActivityAccepted()
+    {
+        base.OnActivityAccepted();
+    }
 }

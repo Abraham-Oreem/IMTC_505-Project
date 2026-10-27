@@ -6,9 +6,9 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Comfort;
 public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
 {
     [Header("References")]
-    [SerializeField] private Transform head;             
-    [SerializeField] private Transform rightController;   
-    [SerializeField] private LineRenderer teleportLine;   
+    [SerializeField] private Transform head;
+    [SerializeField] private Transform rightController;
+    [SerializeField] private LineRenderer teleportLine;
     [SerializeField] private TunnelingVignetteController vignetteController;
 
     [Header("Vignette Settings")]
@@ -37,38 +37,69 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
     private bool isBusy = false;
     private Vector3[] arcPoints;
 
-    private bool canMove = true;
+    private bool canTeleport = true;
+    private bool canTurn = true;
 
     private void Start()
     {
         arcPoints = new Vector3[arcSegments + 1];
         teleportLine.enabled = false;
-        EnableMovment();
     }
 
-    public void EnableMovment()
+    public void LockPlayerAt(Vector3 position, bool allowSnapTurn, bool useVignette = true)
     {
-        canMove = true;
+        CancelCurrentAction();
+
+        canTeleport = false;
+        canTurn = allowSnapTurn;
+
+        if (useVignette)
+            StartCoroutine(MoveWithVignette(() => TeleportTo(position)));
+        else
+            TeleportTo(position);
+    }
+
+    public void EnableMovement()
+    {
+        canTeleport = true;
+        canTurn = true;
     }
 
     public void DisableMovement()
     {
-        canMove = false;
+        CancelCurrentAction();
+        canTeleport = false;
+        canTurn = false;
+    }
+
+    private void CancelCurrentAction()
+    {
+        if (isBusy)
+        {
+            StopAllCoroutines();
+
+            if (vignetteController != null)
+                vignetteController.EndTunnelingVignette(this);
+
+            isBusy = false;
+        }
+
+        isAiming = false;
+        hasValidTarget = false;
+        teleportLine.enabled = false;
     }
 
     private void Update()
     {
-        if(!canMove) return;
         if (isBusy) return;
 
         Vector2 stick = GameManager.Instance.VRInput.RightJoystick;
 
-        HandleTeleport(stick);
+        if (canTeleport)
+            HandleTeleport(stick);
 
-        if (!isAiming)
-        {
+        if (canTurn && !isAiming)
             HandleSnapTurn(stick);
-        }
     }
 
     private IEnumerator MoveWithVignette(Action move)
@@ -82,7 +113,7 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
             yield return new WaitForSecondsRealtime(vignetteSettings.easeInTime);
         }
 
-        move();   
+        move();
 
         if (vignetteController != null)
         {
@@ -151,7 +182,7 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
     private void UpdateArc()
     {
         Vector3 position = rightController.position;
-        Vector3 velocity = - rightController.forward * arcSpeed;
+        Vector3 velocity = -rightController.forward * arcSpeed;
 
         arcPoints[0] = position;
         int pointCount = 1;

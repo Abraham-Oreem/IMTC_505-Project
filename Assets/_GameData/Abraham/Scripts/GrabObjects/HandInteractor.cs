@@ -99,13 +99,21 @@ public class HandInteractor : MonoBehaviour
     {
         isPointing = false;
 
-        if (held != null)
+        if (held != null && !held.StaysInHand)
         {
             Release();
         }
 
         rayLine.enabled = false;
         SetTarget(null, null);
+    }
+
+    public void ForceRelease()
+    {
+        if (held == null) return;
+
+        held.OnRelease(Vector3.zero);
+        held = null;
     }
 
     private void UpdateRay()
@@ -143,12 +151,12 @@ public class HandInteractor : MonoBehaviour
 
         GameObject previous = targetObject;
 
-        target?.OnHoverExit(this);    
+        target?.OnHoverExit(this);
 
         target = newTarget;
         targetObject = newTargetObject;
 
-        target?.OnHoverEnter(this);  
+        target?.OnHoverEnter(this);
 
         TargetChanged?.Invoke(previous, newTargetObject);
     }

@@ -13,6 +13,9 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     [SerializeField] private List<Renderer> highlightRenderers = new List<Renderer>();
     [SerializeField] private Color hoverColor = new Color(0.1f, 0.45f, 1f);
     [SerializeField] private float emissionIntensity = 2.5f;
+    [SerializeField] private bool staysInHand = false;
+
+    public bool StaysInHand => staysInHand;
 
     private Highlighter highlighter;
     private int hoverCount;
@@ -85,6 +88,13 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
         rb.isKinematic = false;
         rb.detectCollisions = true;
         rb.linearVelocity = velocity;
+    }
+
+
+    public void ForceRelease()
+    {
+        if (holder != null)
+            holder.ForceRelease();
     }
 
     protected virtual void FixedUpdate()

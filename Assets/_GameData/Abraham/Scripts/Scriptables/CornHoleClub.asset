@@ -15,4 +15,17 @@ MonoBehaviour:
   id: 0
   logo: {fileID: 21300000, guid: db3e7b7c8db355e499429545071a0321, type: 3}
   title: Corn Hole Club
-  instructions: []
+  instructions:
+  - title: Welcome
+    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    instructionText: Cornhole Club accept Challenge
+  - title: How to play
+    photo: {fileID: 1134511038, guid: 874f6c4109241774f889a8605a629d94, type: 3}
+    instructionText: Swing and release together practice when done press b
+  - title: 'Hurray '
+    photo: {fileID: 764969439, guid: 874f6c4109241774f889a8605a629d94, type: 3}
+    instructionText: play now
+  completionText:
+    title: Good job
+    photo: {fileID: 21300000, guid: db3e7b7c8db355e499429545071a0321, type: 3}
+    instructionText: Shabash Beta

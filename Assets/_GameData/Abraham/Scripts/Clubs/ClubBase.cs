@@ -1,6 +1,4 @@
-using System.Collections;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
@@ -8,71 +6,151 @@ public abstract class ClubBase : MonoBehaviour
 {
     [SerializeField] protected ClubData data;
     [SerializeField] private ClubInfoPanel infoPanel;
-
     [SerializeField] private TMP_Text clubTitle;
 
+    [SerializeField] private GameObject playingZone;
 
     public ClubData Data => data;
 
     protected ClubState state = ClubState.Idle;
     public ClubState State => state;
 
-    private bool confirmPressed;
+    private bool playerInZone;
+    private int stepIndex;   
 
-    private void Start()
+    private int StepCount => data.instructions != null ? data.instructions.Count : 0;
+
+
+    protected virtual void Start()
     {
-        clubTitle.text = data.title;
-        
+        if (clubTitle != null)
+            clubTitle.text = data.title;
+
+        if (GameManager.Instance.IsClubComplete(data.id))
+            state = ClubState.Complete;
+        GameManager.Instance.VRInput.RightSecondaryPressed += OnConfirmPressed;
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.VRInput.RightSecondaryPressed -= OnConfirmPressed;
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
-        {
             OnPlayerEnterZone();
-        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player"))
+            OnPlayerExitZone();
     }
 
     protected virtual void OnPlayerEnterZone()
     {
-        if (state != ClubState.Idle) return;
+        playerInZone = true;
 
-        if (GameManager.Instance.IsClubComplete(data.id))
+        if (state == ClubState.Idle)
         {
-            state = ClubState.Complete;
-            return;
+            stepIndex = 0;
+            state = ClubState.Intro;
+            ShowCurrentStep();
         }
+        else if (state == ClubState.Complete)
+        {
+            ShowCompletion();
+        }
+    }
 
-        StartCoroutine(RunIntroAndInstructions());
+    protected virtual void OnPlayerExitZone()
+    {
+        playerInZone = false;
+        HidePanel();
+
+        if (state == ClubState.Intro || state == ClubState.Instructions)
+        {
+            state = ClubState.Idle;
+        }
     }
 
 
-    private IEnumerator RunIntroAndInstructions()
+    private void OnConfirmPressed()
     {
-        state = ClubState.Intro;
-        infoPanel?.Show(data.title, "",null);
-        yield return new WaitForSeconds(5);
+        if (!playerInZone) return;
+        if (state != ClubState.Intro && state != ClubState.Instructions) return;
 
-        state = ClubState.Instructions;
-        infoPanel?.Show(data.title, data.instructions + "\n\nPress B to start",null);
+        if (state == ClubState.Intro)
+        {
+            state = ClubState.Instructions;
+            OnActivityAccepted();
+        }
 
-        confirmPressed = false;
-        GameManager.Instance.VRInput.RightSecondaryPressed += OnConfirmPressed;
-        yield return new WaitUntil(() => confirmPressed);
-        GameManager.Instance.VRInput.RightSecondaryPressed -= OnConfirmPressed;
+        stepIndex++;
 
-        infoPanel?.Hide();
+        if (stepIndex < StepCount)
+            ShowCurrentStep();      
+        else
+            FinishInstructions();   
+    }
+
+    private void FinishInstructions()
+    {
+        HidePanel();
+        OnInstructionsCompleted();
+
         state = ClubState.Active;
         StartActivity();
     }
 
-    private void OnConfirmPressed() => confirmPressed = true;
-
-    private void OnDisable()
+    private void ShowCurrentStep()
     {
-        if (GameManager.Instance != null)
-            GameManager.Instance.VRInput.RightSecondaryPressed -= OnConfirmPressed;
+        if (StepCount == 0)
+        {
+            ShowPanel(data.title, "Press B to start", data.logo,"Start");
+            return;
+        }
+
+        InstructionStep step = data.instructions[stepIndex];
+        bool isLastStep = stepIndex == StepCount - 1;
+        string hint = isLastStep ? "Press to Start" : "Press to continue";
+
+        string text = step.instructionText;
+
+        ShowPanel(step.title, text, step.photo,hint);
     }
+
+    private void ShowCompletion()
+    {
+        InstructionStep done = data.completionText;
+        if (done != null)
+            ShowPanel(done.title, done.instructionText, done.photo,"Exit");
+    }
+
+    private void ShowPanel(string title, string text, Sprite photo,string btnText)
+    {
+        if (infoPanel != null)
+            infoPanel.Show(title, text, photo,btnText);
+    }
+
+    private void HidePanel()
+    {
+        if (infoPanel != null)
+            infoPanel.Hide();
+    }
+
+
+    protected virtual void OnActivityAccepted()
+    {
+        GameManager.Instance.player.LockPlayerAt(playingZone.transform.position,true,true);
+    }
+    protected virtual void OnInstructionsCompleted() { }
+
+    protected abstract void StartActivity();
+
+    protected abstract bool CheckCompletion();
 
 
     protected virtual void Update()
@@ -83,14 +161,12 @@ public abstract class ClubBase : MonoBehaviour
         }
     }
 
-    protected abstract void StartActivity();
-    protected abstract bool CheckCompletion();
-
-
     protected virtual void Complete()
     {
         state = ClubState.Complete;
         GameManager.Instance.MarkClubComplete(data.id);
-        infoPanel?.Show(data.title, "Complete!",null);
+        GameManager.Instance.player.EnableMovement();
+        if (playerInZone)
+            ShowCompletion();
     }
 }
