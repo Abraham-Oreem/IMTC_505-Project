@@ -21,6 +21,7 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     private int hoverCount;
 
     public bool IsHeld => holder != null;
+    public HandInteractor Holder => holder;
     protected Rigidbody rb;
 
     private HandInteractor holder;

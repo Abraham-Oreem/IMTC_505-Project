@@ -161,6 +161,23 @@ public class HandInteractor : MonoBehaviour
         TargetChanged?.Invoke(previous, newTargetObject);
     }
 
+    public void SendHaptic(float amplitude, float duration)
+    {
+        UnityEngine.XR.XRNode node = hand == Hand.Left
+            ? UnityEngine.XR.XRNode.LeftHand
+            : UnityEngine.XR.XRNode.RightHand;
+
+        UnityEngine.XR.InputDevice device = UnityEngine.XR.InputDevices.GetDeviceAtXRNode(node);
+
+        if (!device.isValid) return;
+
+        if (device.TryGetHapticCapabilities(out UnityEngine.XR.HapticCapabilities capabilities)
+            && capabilities.supportsImpulse)
+        {
+            device.SendHapticImpulse(0, Mathf.Clamp01(amplitude), duration);
+        }
+    }
+
 
     private void TryGrab()
     {

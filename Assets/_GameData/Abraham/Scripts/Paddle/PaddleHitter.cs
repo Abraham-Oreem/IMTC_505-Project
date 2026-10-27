@@ -2,13 +2,25 @@ using UnityEngine;
 
 public class PaddleHitter : MonoBehaviour
 {
-    [SerializeField] private float bounciness = 0.8f;    
-    [SerializeField, Range(0f, 1f)] private float bounceAmount = 1f;  
-    [SerializeField] private float maxBallSpeed = 12f;   
-    [SerializeField] private float hitCooldown = 0.1f;   
+    [SerializeField] private float bounciness = 0.8f;
+    [SerializeField, Range(0f, 1f)] private float bounceAmount = 1f;
+    [SerializeField] private float maxBallSpeed = 12f;
+    [SerializeField] private float hitCooldown = 0.1f;
+
+    [Header("Haptics")]
+    [SerializeField] private float minHapticStrength = 0.2f;
+    [SerializeField] private float maxHapticStrength = 0.8f;
+    [SerializeField] private float hapticDuration = 0.05f;
+
+    private GrabbableObject paddle;
 
     private readonly VelocityTracker tracker = new VelocityTracker(4);
     private float lastHitTime = -1f;
+
+    private void Awake()
+    {
+        paddle = GetComponentInParent<GrabbableObject>();
+    }
 
     private void FixedUpdate()
     {
@@ -41,5 +53,12 @@ public class PaddleHitter : MonoBehaviour
         ball.angularVelocity = Vector3.zero;
 
         lastHitTime = Time.time;
+        if (paddle != null && paddle.Holder != null)
+        {
+            float hitStrength = Mathf.Clamp01(ball.linearVelocity.magnitude / maxBallSpeed);
+            float amplitude = Mathf.Lerp(minHapticStrength, maxHapticStrength, hitStrength);
+
+            paddle.Holder.SendHaptic(amplitude, hapticDuration);
+        }
     }
 }
