@@ -41,6 +41,31 @@ public sealed class MotorsportPartSelector : MonoBehaviour
     [SerializeField, Range(0f, 0.5f)] private float frontWingToleranceMeters = 0.22f;
     [SerializeField] private bool logSelectionsToConsole = true;
 
+    [Header("UI sound effects (assign three WAV clips)")]
+    [Tooltip("Plays once when the pointing ray first enters a new car part.")]
+    [SerializeField] private AudioClip partHoverSound;
+    [Tooltip("Plays once when A opens a part's Introduction.")]
+    [SerializeField] private AudioClip introOpenSound;
+    [Tooltip("Plays once when B closes a part's Introduction.")]
+    [SerializeField] private AudioClip introCloseSound;
+    [Tooltip("Dedicated 2D sound source. Leave empty to auto-create one at runtime.")]
+    [SerializeField] private AudioSource uiSoundSource;
+    [SerializeField, Range(0f, 1f)] private float uiSoundVolume = 0.48f;
+    [Tooltip("Lower than 1.0 gives a softer, rounder UI click.")]
+    [SerializeField, Range(0.6f, 1.2f)] private float uiSoundPitch = 0.88f;
+    [Tooltip("Optional low-pass filter to remove harsh high frequencies from UI clips only.")]
+    [SerializeField] private bool softenUiAudio = true;
+    [SerializeField, Range(1000f, 6000f)] private float uiLowPassHz = 2600f;
+
+    [Header("Quest 2 right-hand haptics")]
+    [SerializeField] private bool enableRightHandHaptics = true;
+    [SerializeField, Range(0f, 1f)] private float hoverHapticStrength = 0.12f;
+    [SerializeField, Range(0.01f, 0.25f)] private float hoverHapticSeconds = 0.025f;
+    [SerializeField, Range(0f, 1f)] private float openHapticStrength = 0.32f;
+    [SerializeField, Range(0.01f, 0.25f)] private float openHapticSeconds = 0.070f;
+    [SerializeField, Range(0f, 1f)] private float closeHapticStrength = 0.20f;
+    [SerializeField, Range(0.01f, 0.25f)] private float closeHapticSeconds = 0.050f;
+
     private bool rightTriggerHeld;
     private bool subscribed;
     private MotorsportPart hovered;
@@ -54,6 +79,31 @@ public sealed class MotorsportPartSelector : MonoBehaviour
 
     private void Awake()
     {
+        // Do not use an engine AudioSource for UI: these clips must remain
+        // audible irrespective of the vehicle/booth position in VR.
+        if (uiSoundSource == null)
+        {
+            Transform existing = transform.Find("Motorsport UI Sound Source");
+            if (existing != null) uiSoundSource = existing.GetComponent<AudioSource>();
+            if (uiSoundSource == null)
+            {
+                GameObject soundObject = new GameObject("Motorsport UI Sound Source");
+                soundObject.transform.SetParent(transform, false);
+                uiSoundSource = soundObject.AddComponent<AudioSource>();
+            }
+        }
+        uiSoundSource.playOnAwake = false;
+        uiSoundSource.loop = false;
+        uiSoundSource.spatialBlend = 0f; // 2D, so headset direction cannot hide UI prompts
+        uiSoundSource.pitch = uiSoundPitch;
+        if (softenUiAudio)
+        {
+            // A low-pass filter reduces sharp, high-frequency "beeps".
+            AudioLowPassFilter filter = uiSoundSource.GetComponent<AudioLowPassFilter>();
+            if (filter == null) filter = uiSoundSource.gameObject.AddComponent<AudioLowPassFilter>();
+            filter.cutoffFrequency = uiLowPassHz;
+        }
+
         if (parts == null || parts.Length == 0)
             parts = GetComponentsInChildren<MotorsportPart>(true);
         if (club == null) club = GetComponent<MotorsportClub>();
@@ -208,10 +258,19 @@ public sealed class MotorsportPartSelector : MonoBehaviour
 
     private void ApplyHover(MotorsportPart next)
     {
+        MotorsportPart previousHover = hovered;
         hovered = next;
-        MotorsportPart wantedFocus = infoPanel != null && infoPanel.IsVisible ? selected : hovered;
+        bool introIsOpen = infoPanel != null && infoPanel.IsVisible;
+        MotorsportPart wantedFocus = introIsOpen ? selected : hovered;
         if (visualFocus == wantedFocus) return;
         visualFocus = wantedFocus;
+        // A single tick when moving onto a DIFFERENT part. Never play it each
+        // frame, during Intro, or when returning the whole car to normal.
+        if (!introIsOpen && hovered != null && hovered != previousHover)
+        {
+            PlayUiSound(partHoverSound);
+            PulseRightHand(hoverHapticStrength, hoverHapticSeconds);
+        }
         if (parts == null) return;
         foreach (MotorsportPart part in parts)
         {
@@ -233,6 +292,8 @@ public sealed class MotorsportPartSelector : MonoBehaviour
             Debug.Log("Motorsport hit: " + selected.PartId +
                       " | collider: " + (lastHoverCollider != null ? lastHoverCollider.name : "unknown"));
         infoPanel.Show(selected.DisplayName, selected.Introduction, selected.Picture);
+        PlayUiSound(introOpenSound);
+        PulseRightHand(openHapticStrength, openHapticSeconds);
         if (club != null) club.RegisterPartViewed(selected.PartId);
         // Force repaint when switching from one selected part to another.
         visualFocus = null;
@@ -247,6 +308,8 @@ public sealed class MotorsportPartSelector : MonoBehaviour
         // Update) would immediately re-highlight the same selected part.
         hoverSuppressedPart = selected;
         infoPanel.Hide();
+        PlayUiSound(introCloseSound);
+        PulseRightHand(closeHapticStrength, closeHapticSeconds);
         selected = null;
         hovered = null;
         visualFocus = null;
@@ -260,6 +323,26 @@ public sealed class MotorsportPartSelector : MonoBehaviour
             if (part != null)
                 part.SetAppearance(MotorsportPart.Appearance.Normal,
                                    otherPartsAlpha, selectedGlow, glowStrength);
+    }
+
+    private void PlayUiSound(AudioClip clip)
+    {
+        if (clip != null && uiSoundSource != null && uiSoundVolume > 0f)
+            uiSoundSource.PlayOneShot(clip, uiSoundVolume);
+    }
+
+    // Unity XR input haptics work without modifying the team's InputManager.
+    // Obtain the device when needed: the hand may be disconnected at startup.
+    private void PulseRightHand(float amplitude, float duration)
+    {
+        if (!enableRightHandHaptics || amplitude <= 0f) return;
+        UnityEngine.XR.InputDevice device =
+            UnityEngine.XR.InputDevices.GetDeviceAtXRNode(UnityEngine.XR.XRNode.RightHand);
+        if (!device.isValid) return;
+        UnityEngine.XR.HapticCapabilities capabilities;
+        if (!device.TryGetHapticCapabilities(out capabilities) || !capabilities.supportsImpulse)
+            return;
+        device.SendHapticImpulse(0u, Mathf.Clamp01(amplitude), duration);
     }
 
     private void OnRightTriggerPressed() => rightTriggerHeld = true;
