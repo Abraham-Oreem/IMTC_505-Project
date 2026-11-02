@@ -6,7 +6,8 @@ public enum ClubID
     Debate,
     Motorsport,
     Fraternity,
-    VideoGame
+    VideoGame,
+    IceCream
 }
 
 public enum ClubState

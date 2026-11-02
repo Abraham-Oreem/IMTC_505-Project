@@ -2936,36 +2936,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1390278912}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1618235116 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4895785102148084107, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
-  m_PrefabInstance: {fileID: 6274659465646226186}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1618235122
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1618235116}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cf3ac548e9c71194abc274f2044b8c6b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MotorsportEngineAudio
-  cockpit: {fileID: 0}
-  idleClip: {fileID: 8300000, guid: 9426afc6748eb20449870446ef832b2d, type: 3}
-  throttleClip: {fileID: 8300000, guid: 630a3fdab3b5ff845b4af2d6c9a91ead, type: 3}
-  idleVolume: 0.45
-  throttleMaxVolume: 0.8
-  idleDucking: 0.7
-  throttleVolumeExponent: 1
-  volumeChangePerSecond: 5
-  pressThreshold: 0.06
-  releaseThreshold: 0.03
-  keyboardTestingInEditor: 1
-  idleSource: {fileID: 0}
-  throttleSource: {fileID: 0}
 --- !u!1 &1698597205
 GameObject:
   m_ObjectHideFlags: 0
@@ -3697,29 +3667,9 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
-      propertyPath: uiLowPassHz
-      value: 3500
-      objectReference: {fileID: 0}
-    - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: playerCamera
       value: 
       objectReference: {fileID: 1169873326}
-    - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
-      propertyPath: uiSoundVolume
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
-      propertyPath: introOpenSound
-      value: 
-      objectReference: {fileID: 8300000, guid: 920f34400772a7d4a8e514143abda89e, type: 3}
-    - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
-      propertyPath: partHoverSound
-      value: 
-      objectReference: {fileID: 8300000, guid: c78e80102cb03ec4d9aea522e04f8180, type: 3}
-    - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
-      propertyPath: introCloseSound
-      value: 
-      objectReference: {fileID: 8300000, guid: 00856185453587c439ee5d594cb0f37d, type: 3}
     - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: controllerRayOrigin
       value: 
@@ -3787,10 +3737,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4895785102148084107, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1618235122}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
