@@ -1,0 +1,65 @@
+# Procedural UBCO ClubFair PBR-friendly colors
+newmtl dark_net
+Ka 0.18 0.18 0.18
+Kd 0.16471 0.21176 0.29020
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+
+newmtl frame
+Ka 0.18 0.18 0.18
+Kd 0.16471 0.20392 0.25490
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+
+newmtl metal
+Ka 0.18 0.18 0.18
+Kd 0.56863 0.61569 0.65098
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+
+newmtl net_line
+Ka 0.18 0.18 0.18
+Kd 0.59216 0.69804 0.76078
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+
+newmtl tt_edge
+Ka 0.18 0.18 0.18
+Kd 0.05098 0.17255 0.37647
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+
+newmtl tt_line
+Ka 0.18 0.18 0.18
+Kd 0.94118 0.94902 0.95294
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+
+newmtl tt_top
+Ka 0.18 0.18 0.18
+Kd 0.13725 0.32157 0.62353
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+
+newmtl wheel
+Ka 0.18 0.18 0.18
+Kd 0.12549 0.13333 0.15294
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+

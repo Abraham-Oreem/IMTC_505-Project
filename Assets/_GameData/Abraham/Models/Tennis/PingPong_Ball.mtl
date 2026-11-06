@@ -1,0 +1,9 @@
+# Procedural UBCO ClubFair PBR-friendly colors
+newmtl banner_white
+Ka 0.18 0.18 0.18
+Kd 0.95686 0.96863 0.96471
+Ks 0.08 0.08 0.08
+Ns 24
+d 1.0
+illum 2
+

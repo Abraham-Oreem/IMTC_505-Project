@@ -19,6 +19,12 @@ public class HandInteractor : MonoBehaviour
     [SerializeField] private float throwMultiplier = 1f;
     [SerializeField] private float maxThrowVelocity = 20f;
 
+    [Header("Drop (for objects that stay in the hand)")]
+    [SerializeField] private float dropHoldTime = 1f;
+
+    private bool dropButtonHeld;
+    private float dropTimer;
+
     public Hand Hand => hand;
     public event Action<GameObject, GameObject> TargetChanged;
 
@@ -49,13 +55,15 @@ public class HandInteractor : MonoBehaviour
         {
             input.RightTriggerPressed += StartPointing;
             input.RightTriggerReleased += StopPointing;
-            input.RightPrimaryPressed += TryGrab;
+            input.RightPrimaryPressed += OnPrimaryPressed;
+            input.RightPrimaryReleased += OnPrimaryReleased;
         }
         else
         {
             input.LeftTriggerPressed += StartPointing;
             input.LeftTriggerReleased += StopPointing;
-            input.LeftPrimaryPressed += TryGrab;
+            input.LeftPrimaryPressed += OnPrimaryPressed;
+            input.LeftPrimaryReleased += OnPrimaryReleased;
         }
     }
 
@@ -68,13 +76,15 @@ public class HandInteractor : MonoBehaviour
         {
             input.RightTriggerPressed -= StartPointing;
             input.RightTriggerReleased -= StopPointing;
-            input.RightPrimaryPressed -= TryGrab;
+            input.RightPrimaryPressed -= OnPrimaryPressed;
+            input.RightPrimaryReleased -= OnPrimaryReleased;
         }
         else
         {
             input.LeftTriggerPressed -= StartPointing;
             input.LeftTriggerReleased -= StopPointing;
-            input.LeftPrimaryPressed -= TryGrab;
+            input.LeftPrimaryPressed -= OnPrimaryPressed;
+            input.LeftPrimaryReleased -= OnPrimaryReleased;
         }
     }
     private void Update()
@@ -86,8 +96,57 @@ public class HandInteractor : MonoBehaviour
         {
             UpdateRay();
         }
+
+        if (dropButtonHeld)
+        {
+            dropTimer += Time.deltaTime;
+
+            if (dropTimer >= dropHoldTime)
+            {
+                dropButtonHeld = false;
+                dropTimer = 0f;
+
+                ForceRelease();
+                SendHaptic(0.5f, 0.1f);
+            }
+        }
     }
 
+    public bool IsHoldingSomething => held != null;
+
+
+    public bool ForceGrab(IGrabbable grabbable)
+    {
+        if (grabbable == null) return false;
+        if (held != null) return false;           
+        if (grabbable.IsHeld) return false;      
+
+        held = grabbable;
+        SetTarget(null, null);                   
+        rayLine.enabled = false;
+
+        held.OnGrab(this);
+        return true;
+    }
+
+    private void OnPrimaryPressed()
+    {
+        if (held == null)
+        {
+            TryGrab();
+        }
+        else if (held.StaysInHand)
+        {
+            dropButtonHeld = true;
+            dropTimer = 0f;
+        }
+    }
+
+    private void OnPrimaryReleased()
+    {
+        dropButtonHeld = false;
+        dropTimer = 0f;
+    }
 
     private void StartPointing()
     {

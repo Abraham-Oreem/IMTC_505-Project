@@ -18,7 +18,7 @@ MonoBehaviour:
   instructions:
   - title: Welcome
     photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
-    instructionText: Cornhole Club accept Challenge
+    instructionText: This is the Cornhole Club
   - title: How to play
     photo: {fileID: 1134511038, guid: 874f6c4109241774f889a8605a629d94, type: 3}
     instructionText: Swing and release together practice when done press b
