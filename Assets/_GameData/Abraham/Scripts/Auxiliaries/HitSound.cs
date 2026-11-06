@@ -33,6 +33,8 @@ public class HitSound : MonoBehaviour
 
     private float lastPlayTime = -1f;
 
+    public event System.Action<Collider, string> Played;
+
     private void Awake()
     {
         if (audioSource == null)
@@ -74,6 +76,7 @@ public class HitSound : MonoBehaviour
             audioSource.PlayOneShot(sound.clip, volume);
             if(sound.particle !=null) sound.particle.Play();
             lastPlayTime = Time.time;
+            Played?.Invoke(other, sound.tag);
             return;
         }
     }

@@ -13,19 +13,40 @@ MonoBehaviour:
   m_Name: CornHoleClub
   m_EditorClassIdentifier: Assembly-CSharp::ClubData
   id: 0
-  logo: {fileID: 21300000, guid: db3e7b7c8db355e499429545071a0321, type: 3}
-  title: Corn Hole Club
+  logo: {fileID: 577190792, guid: c5efaa0412c9eea4990d8a1d79ec3edc, type: 3}
+  title: Cornhole Club
   instructions:
-  - title: Welcome
+  - title: Welcome to the Cornhole Club!
+    photo: {fileID: 577190792, guid: c5efaa0412c9eea4990d8a1d79ec3edc, type: 3}
+    instructionText: 'Cornhole is a classic lawn game: toss bean bags onto a slanted board and try to sink them through the hole.
+
+
+      Press B to accept the challenge.'
+  - title: Your Challenge
     photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
-    instructionText: This is the Cornhole Club
-  - title: How to play
+    instructionText: 'Land 4 bean bags through the hole to complete the club.
+
+
+      While you play you are locked to the throwing spot - you can still turn, but not teleport.'
+  - title: Pick Up a Bean Bag
     photo: {fileID: 1134511038, guid: 874f6c4109241774f889a8605a629d94, type: 3}
-    instructionText: Swing and release together practice when done press b
-  - title: 'Hurray '
+    instructionText: Hold the Trigger to point a ray at a bean bag on the table, then press A (right hand) or X (left hand) to grab it.
+  - title: Throw
+    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    instructionText: Swing your arm toward the board and let go of the Trigger mid-swing to throw. The faster you swing, the further it flies - an underhand toss works best!
+  - title: Turning & Missed Throws
+    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    instructionText: 'Push the right thumbstick left or right to snap turn.
+
+
+      Bags that land on the floor (or get stuck on the board) return to the table automatically.'
+  - title: Ready?
     photo: {fileID: 764969439, guid: 874f6c4109241774f889a8605a629d94, type: 3}
-    instructionText: play now
+    instructionText: 'Your score will show on this panel as you play. Sink 4 bags to win!
+
+
+      Press B to start.'
   completionText:
-    title: Good job
+    title: Challenge Complete!
     photo: {fileID: 21300000, guid: db3e7b7c8db355e499429545071a0321, type: 3}
-    instructionText: Shabash Beta
+    instructionText: Great tossing - you've completed the Cornhole Club!

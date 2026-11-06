@@ -1,16 +1,21 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(Collider))]
 public abstract class ClubBase : MonoBehaviour
 {
     [SerializeField] protected ClubData data;
+
+    [SerializeField] protected List<Image> logos;
     [SerializeField] private ClubInfoPanel infoPanel;
     [SerializeField] private TMP_Text clubTitle;
 
     [SerializeField] private GameObject playingZone;
 
     public ClubData Data => data;
+    protected bool PlayerInZone => playerInZone;
 
     protected ClubState state = ClubState.Idle;
     public ClubState State => state;
@@ -29,6 +34,10 @@ public abstract class ClubBase : MonoBehaviour
         if (GameManager.Instance.IsClubComplete(data.id))
             state = ClubState.Complete;
         GameManager.Instance.VRInput.RightSecondaryPressed += OnConfirmPressed;
+        foreach (Image item in logos)
+        {
+            item.sprite = data.logo;
+        }
     }
 
     protected virtual void OnDestroy()
@@ -80,6 +89,12 @@ public abstract class ClubBase : MonoBehaviour
     private void OnConfirmPressed()
     {
         if (!playerInZone) return;
+        if (state == ClubState.Complete)
+        {
+            HidePanel();
+            return;
+        }
+
         if (state != ClubState.Intro && state != ClubState.Instructions) return;
 
         if (state == ClubState.Intro)
@@ -126,10 +141,10 @@ public abstract class ClubBase : MonoBehaviour
     {
         InstructionStep done = data.completionText;
         if (done != null)
-            ShowPanel(done.title, done.instructionText, done.photo,"Exit");
+            ShowPanel(done.title, GetCompletionBody(), done.photo, "Press B to close");
     }
 
-    private void ShowPanel(string title, string text, Sprite photo,string btnText)
+    protected void ShowPanel(string title, string text, Sprite photo,string btnText)
     {
         if (infoPanel != null)
             infoPanel.Show(title, text, photo,btnText);
@@ -147,6 +162,9 @@ public abstract class ClubBase : MonoBehaviour
         GameManager.Instance.player.LockPlayerAt(playingZone.transform.position,true,true);
     }
     protected virtual void OnInstructionsCompleted() { }
+
+    /// <summary>Body text shown on the completion panel. Override to add scores etc.</summary>
+    protected virtual string GetCompletionBody() => data.completionText.instructionText;
 
     protected abstract void StartActivity();
 
