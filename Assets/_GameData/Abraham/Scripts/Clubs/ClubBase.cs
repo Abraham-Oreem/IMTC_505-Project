@@ -92,6 +92,7 @@ public abstract class ClubBase : MonoBehaviour
         if (state == ClubState.Complete)
         {
             HidePanel();
+            OnCompletionDismissed();
             return;
         }
 
@@ -162,6 +163,9 @@ public abstract class ClubBase : MonoBehaviour
         GameManager.Instance.player.LockPlayerAt(playingZone.transform.position,true,true);
     }
     protected virtual void OnInstructionsCompleted() { }
+
+    /// <summary>Called when the player presses B to close the completion panel (i.e. chooses to keep playing).</summary>
+    protected virtual void OnCompletionDismissed() { }
 
     /// <summary>Body text shown on the completion panel. Override to add scores etc.</summary>
     protected virtual string GetCompletionBody() => data.completionText.instructionText;

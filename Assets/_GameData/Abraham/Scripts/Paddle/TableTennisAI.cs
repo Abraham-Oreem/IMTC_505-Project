@@ -52,6 +52,19 @@ public class TableTennisAI : MonoBehaviour
         BallReturned?.Invoke();
     }
 
+    /// <summary>Places the ball at 'from' and launches it at a random spot on the player's side.</summary>
+    public void Serve(Rigidbody ball, Vector3 from)
+    {
+        ball.isKinematic = false;
+        ball.linearVelocity = Vector3.zero;
+        ball.angularVelocity = Vector3.zero;
+        ball.position = from;
+        ball.transform.position = from;
+
+        ball.linearVelocity = GetLaunchVelocity(from, GetRandomTargetPoint(), minShotSpeed, 9.8f);
+        lastReturnTime = Time.time;
+    }
+
     private Vector3 GetRandomTargetPoint()
     {
         Vector3 localPoint = new Vector3(
