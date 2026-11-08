@@ -5,7 +5,10 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
+  - enabled: 1
+    path: Assets/_GameData/Lucas/Initial room/Scenes/initial room.unity
+    guid: 850acd1ce968b634db1054bb8782b675
+  - enabled: 1
     path: Assets/_GameData/Abraham/Scene/CoutyardMain.unity
     guid: 8f604ec4f2c732a45983e92f9a444a73
   - enabled: 0
@@ -14,7 +17,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/_GameData/Lucas/Motorsport/Scenes/CoutyardMain.unity
     guid: 97cc55a490c6bd644b2948d98b05b5a9
-  - enabled: 1
+  - enabled: 0
     path: Assets/_GameData/Lucas/IceCreamClub/Scenes/IceCream.unity
     guid: f35dcee2801867e46abaf05bfb15fa09
   m_configObjects:
