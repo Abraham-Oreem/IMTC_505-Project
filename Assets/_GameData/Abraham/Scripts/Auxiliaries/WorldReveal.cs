@@ -13,10 +13,22 @@ public class WorldReveal : MonoBehaviour
     public float duration = 8f;           
     public AnimationCurve speedCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
 
+    [Header("Debug")]
+    [Tooltip("Skip the reveal: the whole world is visible straight away")]
+    public bool skipReveal = false;
+
     float timer = 0f;
 
     void Update()
     {
+        if (skipReveal)
+        {
+            // Bubble fully open so nothing is hidden.
+            Shader.SetGlobalFloat("_RevealRadius", maxRadius);
+            if (player != null) Shader.SetGlobalVector("_RevealCenter", player.position);
+            return;
+        }
+
         timer += Time.deltaTime;
 
         float t = Mathf.Clamp01(timer / duration);
