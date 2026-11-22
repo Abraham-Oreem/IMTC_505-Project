@@ -1,0 +1,73 @@
+newmtl MK4_black
+Ka 0.05 0.05 0.05
+Kd 0.035 0.05 0.07
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_brake
+Ka 0.05 0.05 0.05
+Kd 0.40 0.43 0.48
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_carbon
+Ka 0.05 0.05 0.05
+Kd 0.13 0.15 0.185
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_dark
+Ka 0.05 0.05 0.05
+Kd 0.05 0.07 0.10
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_gold
+Ka 0.05 0.05 0.05
+Kd 0.80 0.60 0.07
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_livery
+Ka 0.05 0.05 0.05
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+Ns 22
+map_Kd ../Textures/MK4_Livery_2048.png
+
+newmtl MK4_metal
+Ka 0.05 0.05 0.05
+Kd 0.63 0.67 0.72
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_navy
+Ka 0.05 0.05 0.05
+Kd 0.098 0.149 0.267
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_seat
+Ka 0.05 0.05 0.05
+Kd 0.22 0.25 0.28
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_tire
+Ka 0.05 0.05 0.05
+Kd 0.09 0.10 0.11
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_wheel
+Ka 0.05 0.05 0.05
+Kd 0.13 0.15 0.17
+Ks 0.1 0.1 0.1
+Ns 22
+
+newmtl MK4_yellow
+Ka 0.05 0.05 0.05
+Kd 0.93 0.73 0.07
+Ks 0.1 0.1 0.1
+Ns 22
+

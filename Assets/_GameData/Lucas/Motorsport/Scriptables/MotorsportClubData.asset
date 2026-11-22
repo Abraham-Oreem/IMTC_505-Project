@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bfe4573469e4ce43bb2bccf6986bc7b, type: 3}
+  m_Name: MotorsportClubData
+  m_EditorClassIdentifier: Assembly-CSharp::ClubData
+  id: 3
+  logo: {fileID: 21300000, guid: 5081f4648d2df3e41b1a1d5ab9176eea, type: 3}
+  title: UBCO Motorsport
+  instructions:
+  - title: UBCO Motorsport
+    photo: {fileID: 21300000, guid: de80fb27f52e56b408585df0bfefcf07, type: 3}
+    instructionText: 'Explore the UBCO Motorsport race car in VR. Discover its six major components, learn how they work, and experience the driver''s seat through interactive controls.
+
+
+      To complete the Motorsport Club experience, you must explore and view the introductions of all six car components.'
+  - title: UBCO Motorsport
+    photo: {fileID: 21300000, guid: 6efccf2721b7fd04cbefad2c7e987f9d, type: 3}
+    instructionText: Hold the right Trigger to point at different car components. Press A to open the selected component's introduction, and press B to close it.
+  - title: UBCO Motorsport
+    photo: {fileID: 21300000, guid: f44d06870d75dad4fa82e0d7ada8cb4a, type: 3}
+    instructionText: Press the right Grip to enter the cockpit. Use the right Trigger to simulate acceleration and the left Trigger to brake. Watch the RPM gauge respond to your inputs. Press Grip again or B to exit.
+  completionText:
+    title: Congratulations!
+    photo: {fileID: 21300000, guid: 9269e99fd8fe3d64d819e19e34f183e9, type: 3}
+    instructionText: 'You have successfully completed the UBCO Motorsport Club experience!
+
+
+      Thank you for visiting UBCO Motorsport!'

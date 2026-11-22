@@ -1,0 +1,294 @@
+newmtl ivory
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.988235 0.960784
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl softwhite
+Ka 0.2 0.2 0.2
+Kd 0.952941 0.964706 0.968627
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl midnight
+Ka 0.2 0.2 0.2
+Kd 0.152941 0.200000 0.309804
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl teal
+Ka 0.2 0.2 0.2
+Kd 0.015686 0.796078 0.835294
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl teal_deep
+Ka 0.2 0.2 0.2
+Kd 0.003922 0.560784 0.643137
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl orange
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.615686 0.145098
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl orangedeep
+Ka 0.2 0.2 0.2
+Kd 0.913725 0.368627 0.145098
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl pink
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.301961 0.635294
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl pinkdeep
+Ka 0.2 0.2 0.2
+Kd 0.780392 0.164706 0.450980
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl gold
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.839216 0.235294
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl yellow
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.870588 0.321569
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl blue
+Ka 0.2 0.2 0.2
+Kd 0.333333 0.474510 0.843137
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl purple
+Ka 0.2 0.2 0.2
+Kd 0.560784 0.349020 0.898039
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl steel
+Ka 0.2 0.2 0.2
+Kd 0.662745 0.737255 0.788235
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl chrome
+Ka 0.2 0.2 0.2
+Kd 0.901961 0.937255 0.956863
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl darksteel
+Ka 0.2 0.2 0.2
+Kd 0.423529 0.537255 0.615686
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl vanilla
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.941176 0.709804
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl chocolate
+Ka 0.2 0.2 0.2
+Kd 0.439216 0.250980 0.200000
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl strawberry
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.450980 0.729412
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl matcha
+Ka 0.2 0.2 0.2
+Kd 0.474510 0.843137 0.486275
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl blueberry
+Ka 0.2 0.2 0.2
+Kd 0.407843 0.400000 0.874510
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl mango
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.725490 0.192157
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl cone
+Ka 0.2 0.2 0.2
+Kd 0.850980 0.603922 0.329412
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl waffle
+Ka 0.2 0.2 0.2
+Kd 0.729412 0.458824 0.207843
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl cup
+Ka 0.2 0.2 0.2
+Kd 0.996078 0.980392 0.941176
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl red
+Ka 0.2 0.2 0.2
+Kd 0.952941 0.196078 0.282353
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl green
+Ka 0.2 0.2 0.2
+Kd 0.215686 0.721569 0.364706
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl leaf
+Ka 0.2 0.2 0.2
+Kd 0.152941 0.682353 0.411765
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl brown
+Ka 0.2 0.2 0.2
+Kd 0.572549 0.388235 0.250980
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl peanut
+Ka 0.2 0.2 0.2
+Kd 0.866667 0.666667 0.392157
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl sprinkle
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.294118 0.694118
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl sprinkle_blue
+Ka 0.2 0.2 0.2
+Kd 0.141176 0.654902 0.929412
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl sprinkle_green
+Ka 0.2 0.2 0.2
+Kd 0.309804 0.784314 0.470588
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl dark
+Ka 0.2 0.2 0.2
+Kd 0.145098 0.200000 0.305882
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl slate
+Ka 0.2 0.2 0.2
+Kd 0.301961 0.376471 0.450980
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl berryblue
+Ka 0.2 0.2 0.2
+Kd 0.168627 0.309804 0.717647
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl berrydark
+Ka 0.2 0.2 0.2
+Kd 0.105882 0.196078 0.568627
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl lightpink
+Ka 0.2 0.2 0.2
+Kd 1.000000 0.760784 0.878431
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl clear
+Ka 0.2 0.2 0.2
+Kd 0.752941 0.929412 0.988235
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl mint
+Ka 0.2 0.2 0.2
+Kd 0.235294 0.941176 0.835294
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl cabinet
+Ka 0.2 0.2 0.2
+Kd 0.070588 0.419608 0.517647
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+
+newmtl ice_dark
+Ka 0.2 0.2 0.2
+Kd 0.129412 0.286275 0.364706
+Ks 0.09 0.09 0.09
+Ns 12
+illum 2
+

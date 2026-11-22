@@ -1,0 +1,111 @@
+[
+  {
+    "group": "01_Body",
+    "display_zh": "车身与动力外罩",
+    "count": 8,
+    "parts": [
+      "Chassis_Undertray",
+      "Nose_Primary",
+      "Sidepod_Left",
+      "Sidepod_Skirt_Left",
+      "Sidepod_Right",
+      "Sidepod_Skirt_Right",
+      "Engine_Cover",
+      "Exhaust_Outlet"
+    ]
+  },
+  {
+    "group": "02_Front_Wing",
+    "display_zh": "前翼",
+    "count": 7,
+    "parts": [
+      "Front_Wing_Main",
+      "Front_Wing_Secondary",
+      "Front_Wing_Endplate_Left",
+      "Front_Wing_Support_Left",
+      "Front_Wing_Endplate_Right",
+      "Front_Wing_Support_Right",
+      "Front_Wing_Center_Post"
+    ]
+  },
+  {
+    "group": "03_Rear_Wing",
+    "display_zh": "后翼",
+    "count": 6,
+    "parts": [
+      "Rear_Wing_Main",
+      "Rear_Wing_Flap_Top",
+      "Rear_Wing_Endplate_Left",
+      "Rear_Wing_Stand_Left",
+      "Rear_Wing_Endplate_Right",
+      "Rear_Wing_Stand_Right"
+    ]
+  },
+  {
+    "group": "04_Wheels_Suspension",
+    "display_zh": "轮胎与悬架",
+    "count": 30,
+    "parts": [
+      "Front_Tire_Left",
+      "Front_Rim_Left",
+      "Front_Rim_Inner_Left",
+      "Front_Hub_Left",
+      "Front_Spokes_Left",
+      "Front_Brake_Left",
+      "Front_Suspension_Left",
+      "Front_TieRod_Left",
+      "Front_Tire_Right",
+      "Front_Rim_Right",
+      "Front_Rim_Inner_Right",
+      "Front_Hub_Right",
+      "Front_Spokes_Right",
+      "Front_Brake_Right",
+      "Front_Suspension_Right",
+      "Front_TieRod_Right",
+      "Rear_Tire_Left",
+      "Rear_Rim_Left",
+      "Rear_Rim_Inner_Left",
+      "Rear_Hub_Left",
+      "Rear_Spokes_Left",
+      "Rear_Brake_Left",
+      "Rear_Suspension_Left",
+      "Rear_Tire_Right",
+      "Rear_Rim_Right",
+      "Rear_Rim_Inner_Right",
+      "Rear_Hub_Right",
+      "Rear_Spokes_Right",
+      "Rear_Brake_Right",
+      "Rear_Suspension_Right"
+    ]
+  },
+  {
+    "group": "05_Cockpit",
+    "display_zh": "驾驶舱与方向盘",
+    "count": 11,
+    "parts": [
+      "Cockpit_Floor",
+      "Cockpit_Seat_Base",
+      "Cockpit_Seat_Back",
+      "Cockpit_Headrest",
+      "Cockpit_Rim_Left",
+      "Cockpit_Rim_Right",
+      "Steering_Wheel_Rim",
+      "Steering_Spoke_0",
+      "Steering_Spoke_210",
+      "Steering_Spoke_420",
+      "Steering_Hub"
+    ]
+  },
+  {
+    "group": "06_Safety",
+    "display_zh": "防滚架与安全结构",
+    "count": 5,
+    "parts": [
+      "Main_Roll_Hoop",
+      "Roll_Hoop_Center_Stay",
+      "Roll_Hoop_Diagonal_Left",
+      "Roll_Hoop_Diagonal_Right",
+      "Rain_Light"
+    ]
+  }
+]
