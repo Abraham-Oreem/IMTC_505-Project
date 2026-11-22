@@ -9,9 +9,14 @@ public class NPCManager : MonoBehaviour
     public bool spawnOnStart = true;
 
     [Header("Population")]
-    [Min(0)] public int soloWalkers = 8;
-    [Min(0)] public int standingNPCs = 4;
-    [Min(0)] public int groupCount = 4;
+    [Tooltip("Exact number of NPCs spawned")]
+    [Min(0)] public int totalPopulation = 24;
+    [Tooltip("Share of the population walking alone, relative to the other two shares")]
+    [Range(0f, 100f)] public float soloShare = 35f;
+    [Tooltip("Share of the population standing in one spot, relative to the other two shares")]
+    [Range(0f, 100f)] public float standingShare = 15f;
+    [Tooltip("Share of the population in groups, relative to the other two shares")]
+    [Range(0f, 100f)] public float groupShare = 50f;
     [Min(2)] public int minGroupSize = 2;
     [Min(2)] public int maxGroupSize = 4;
 
@@ -28,6 +33,7 @@ public class NPCManager : MonoBehaviour
     public float turnSpeed = 240f;
     public float stoppingDistance = 0.3f;
     public float agentRadius = 0.3f;
+    public float agentHeight = 1.8f;
 
     [Header("Avoidance")]
     [Tooltip("Extra gap NPCs keep from each other")]
@@ -57,6 +63,9 @@ public class NPCManager : MonoBehaviour
     [Header("Animator (optional)")]
     public string speedParameter = "Speed";
     public string talkingParameter = "Talking";
+    public string walkingParameter = "IsWalking";
+    [Tooltip("Movement speed at which the walk animation plays at normal speed")]
+    [Min(0.1f)] public float walkAnimationSpeed = 1.3f;
 
     private readonly List<NPCController> npcs = new List<NPCController>();
     private readonly List<NPCGroup> groups = new List<NPCGroup>();
@@ -87,16 +96,23 @@ public class NPCManager : MonoBehaviour
             return;
         }
 
-        for (int i = 0; i < soloWalkers; i++)
+        float shares = soloShare + standingShare + groupShare;
+        int standingCount = shares > 0f ? Mathf.RoundToInt(totalPopulation * standingShare / shares) : 0;
+        int groupedCount = shares > 0f ? Mathf.RoundToInt(totalPopulation * groupShare / shares) : 0;
+        groupedCount = Mathf.Min(groupedCount, totalPopulation - standingCount);
+
+        List<int> groupSizes = BuildGroupSizes(groupedCount, out int ungrouped);
+        int soloCount = totalPopulation - standingCount - groupedCount + ungrouped;
+
+        for (int i = 0; i < soloCount; i++)
             Create(NPCRole.Solo, null, GetFreePoint(transform.position, spawnRadius));
 
-        for (int i = 0; i < standingNPCs; i++)
+        for (int i = 0; i < standingCount; i++)
             Create(NPCRole.Standing, null, GetFreePoint(transform.position, spawnRadius));
 
-        for (int g = 0; g < groupCount; g++)
+        foreach (int size in groupSizes)
         {
             var group = new NPCGroup(this);
-            int size = Random.Range(minGroupSize, Mathf.Max(minGroupSize, maxGroupSize) + 1);
             Vector3 groupCenter = GetFreePoint(transform.position, spawnRadius);
             float groupArea = MinSpacing * size * 0.6f;
 
@@ -109,6 +125,31 @@ public class NPCManager : MonoBehaviour
             groups.Add(group);
             group.Begin();
         }
+    }
+
+    private List<int> BuildGroupSizes(int people, out int leftover)
+    {
+        var sizes = new List<int>();
+        int largest = Mathf.Max(minGroupSize, maxGroupSize);
+        int remaining = people;
+
+        while (remaining >= minGroupSize)
+        {
+            int size = Random.Range(minGroupSize, Mathf.Min(largest, remaining) + 1);
+            int left = remaining - size;
+
+            if (left > 0 && left < minGroupSize)
+            {
+                if (remaining <= largest) size = remaining;
+                else if (remaining - minGroupSize >= minGroupSize) size = remaining - minGroupSize;
+            }
+
+            sizes.Add(size);
+            remaining -= size;
+        }
+
+        leftover = remaining;
+        return sizes;
     }
 
     [ContextMenu("Clear Crowd")]
@@ -130,6 +171,7 @@ public class NPCManager : MonoBehaviour
         var agent = go.GetComponent<NavMeshAgent>();
         if (agent == null) agent = go.AddComponent<NavMeshAgent>();
         agent.radius = AvoidanceRadius;
+        agent.height = agentHeight;
         agent.obstacleAvoidanceType = avoidanceQuality;
         agent.Warp(position);
 

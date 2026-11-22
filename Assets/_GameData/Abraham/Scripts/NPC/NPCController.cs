@@ -37,6 +37,12 @@ public class NPCController : MonoBehaviour
     private int talkingHash;
     private bool hasSpeedParam;
     private bool hasTalkingParam;
+    private int walkingHash;
+    private bool hasWalkingParam;
+    private bool isWalkingAnim;
+    private Transform headBone;
+    private float talkWeight;
+    private float speakerWeight;
 
     public bool HasArrived
     {
@@ -94,16 +100,27 @@ public class NPCController : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
         hasSpeedParam = false;
         hasTalkingParam = false;
+        hasWalkingParam = false;
+        headBone = null;
         if (animator == null || animator.runtimeAnimatorController == null) return;
+
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+        if (animator.isHuman) headBone = animator.GetBoneTransform(HumanBodyBones.Head);
 
         speedHash = Animator.StringToHash(manager.speedParameter);
         talkingHash = Animator.StringToHash(manager.talkingParameter);
+        walkingHash = Animator.StringToHash(manager.walkingParameter);
 
         foreach (var p in animator.parameters)
         {
             if (p.nameHash == speedHash && p.type == AnimatorControllerParameterType.Float) hasSpeedParam = true;
             if (p.nameHash == talkingHash && p.type == AnimatorControllerParameterType.Bool) hasTalkingParam = true;
+            if (p.nameHash == walkingHash && p.type == AnimatorControllerParameterType.Bool) hasWalkingParam = true;
         }
+
+        int idleState = Animator.StringToHash("Idle");
+        if (animator.HasState(0, idleState)) animator.Play(idleState, 0, Random.value);
     }
 
     private void Update()
@@ -180,8 +197,41 @@ public class NPCController : MonoBehaviour
     private void UpdateAnimator()
     {
         if (animator == null) return;
-        if (hasSpeedParam) animator.SetFloat(speedHash, agent.velocity.magnitude);
+
+        float velocity = agent.velocity.magnitude;
+        bool moving = state == NPCState.Walking || state == NPCState.Gathering;
+        isWalkingAnim = moving && velocity > (isWalkingAnim ? 0.05f : 0.15f);
+
+        if (hasSpeedParam) animator.SetFloat(speedHash, velocity);
         if (hasTalkingParam) animator.SetBool(talkingHash, state == NPCState.Talking);
+        if (hasWalkingParam) animator.SetBool(walkingHash, isWalkingAnim);
+
+        float targetSpeed = isWalkingAnim
+            ? Mathf.Clamp(velocity / Mathf.Max(0.1f, manager.walkAnimationSpeed), 0.6f, 1.6f)
+            : 1f;
+        animator.speed = Mathf.MoveTowards(animator.speed, targetSpeed, Time.deltaTime * 4f);
+    }
+
+    private void LateUpdate()
+    {
+        if (manager == null || headBone == null) return;
+
+        float dt = Time.deltaTime;
+        talkWeight = Mathf.MoveTowards(talkWeight, state == NPCState.Talking ? 1f : 0f, dt * 3f);
+        speakerWeight = Mathf.MoveTowards(speakerWeight, speaking ? 1f : 0f, dt * 3f);
+        if (talkWeight <= 0f) return;
+
+        float listenPitch = Mathf.Max(0f, Mathf.Sin(animTime * 1.7f)) * 6f;
+        float listenYaw = Mathf.Sin(animTime * 0.8f) * 4f;
+        float speakPitch = Mathf.Sin(animTime * 5f) * 7f;
+        float speakYaw = Mathf.Sin(animTime * 2.3f) * 10f;
+
+        float pitch = Mathf.Lerp(listenPitch, speakPitch, speakerWeight) * talkWeight;
+        float yaw = Mathf.Lerp(listenYaw, speakYaw, speakerWeight) * talkWeight;
+
+        headBone.rotation = Quaternion.AngleAxis(pitch, transform.right)
+                            * Quaternion.AngleAxis(yaw, transform.up)
+                            * headBone.rotation;
     }
 
     private void FaceLookPoint()
