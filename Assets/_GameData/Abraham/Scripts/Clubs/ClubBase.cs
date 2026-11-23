@@ -125,7 +125,7 @@ public abstract class ClubBase : MonoBehaviour
     {
         if (StepCount == 0)
         {
-            ShowPanel(data.title, "Press B to start", data.logo,"Start");
+            ShowActionPanel(data.title, "Press B to start", data.logo, "Start", -1, 0);
             return;
         }
 
@@ -135,20 +135,30 @@ public abstract class ClubBase : MonoBehaviour
 
         string text = step.instructionText;
 
-        ShowPanel(step.title, text, step.photo,hint);
+        ShowActionPanel(step.title, text, step.photo, hint, stepIndex, StepCount);
     }
 
     private void ShowCompletion()
     {
         InstructionStep done = data.completionText;
         if (done != null)
-            ShowPanel(done.title, GetCompletionBody(), done.photo, "Press B to close");
+            ShowActionPanel(done.title, GetCompletionBody(), done.photo, "Press B to close", -1, 0);
+    }
+
+    private void ShowActionPanel(string title, string text, Sprite photo, string btnText, int step, int total)
+    {
+        if (infoPanel == null) return;
+
+        infoPanel.SetContext(data.title, step, total, true);
+        infoPanel.Show(title, text, photo, btnText);
     }
 
     protected void ShowPanel(string title, string text, Sprite photo,string btnText)
     {
-        if (infoPanel != null)
-            infoPanel.Show(title, text, photo,btnText);
+        if (infoPanel == null) return;
+
+        infoPanel.SetContext(data.title, -1, 0, false);
+        infoPanel.Show(title, text, photo, btnText);
     }
 
     private void HidePanel()
