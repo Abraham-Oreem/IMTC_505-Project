@@ -63,5 +63,54 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1811520370164865748, guid: 877d59e9ed1477b43a3b420e2c95e8ab, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7845256799289253910}
+    - targetCorrespondingSourceObject: {fileID: 1811520370164865748, guid: 877d59e9ed1477b43a3b420e2c95e8ab, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7971689152031318171}
   m_SourcePrefab: {fileID: 100100000, guid: 877d59e9ed1477b43a3b420e2c95e8ab, type: 3}
+--- !u!1 &3734338754823244247 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1811520370164865748, guid: 877d59e9ed1477b43a3b420e2c95e8ab, type: 3}
+  m_PrefabInstance: {fileID: 3094211959725839107}
+  m_PrefabAsset: {fileID: 0}
+--- !u!195 &7845256799289253910
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3734338754823244247}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.45
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.8
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 2
+--- !u!114 &7971689152031318171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3734338754823244247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78e0cb2abf2a042449d7b933e2e3116d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCController
+  state: 0
+  role: 0
+  baseSpeed: 0
+  visual: {fileID: 0}

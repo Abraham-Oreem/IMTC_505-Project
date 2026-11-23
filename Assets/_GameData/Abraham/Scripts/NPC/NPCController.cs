@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-public enum NPCState { Idle, Walking, Gathering, Talking }
+public enum NPCState { Idle, Walking, Gathering, Talking, Yielding }
 public enum NPCRole { Solo, Standing, GroupLeader, GroupMember }
 
 [RequireComponent(typeof(NavMeshAgent))]
@@ -15,6 +15,10 @@ public class NPCController : MonoBehaviour
     public NPCRole Role => role;
     public float BaseSpeed => baseSpeed;
     public NPCGroup Group { get; private set; }
+    public int CrowdId { get; private set; }
+    public bool IsMoving => state == NPCState.Walking || state == NPCState.Gathering;
+    public bool IsYieldOnCooldown => yieldCooldown > 0f;
+    public Vector3 CurrentVelocity => agent != null ? agent.velocity : Vector3.zero;
 
     private NavMeshAgent agent;
     private Animator animator;
@@ -32,6 +36,13 @@ public class NPCController : MonoBehaviour
     private bool speaking;
     private float animTime;
     private int walkingPriority = 50;
+    private NPCRole homeRole;
+    private NPCState resumeState;
+    private NPCController yieldBlocker;
+    private Vector3 yieldForward;
+    private float yieldTimer;
+    private float yieldCheckTimer;
+    private float yieldCooldown;
 
     private int speedHash;
     private int talkingHash;
@@ -54,12 +65,15 @@ public class NPCController : MonoBehaviour
         }
     }
 
-    public void Init(NPCManager owner, NPCRole npcRole, float speed, NPCGroup npcGroup)
+    public void Init(NPCManager owner, NPCRole npcRole, float speed, NPCGroup npcGroup, int crowdId)
     {
         manager = owner;
         role = npcRole;
         baseSpeed = speed;
         Group = npcGroup;
+        CrowdId = crowdId;
+        homeRole = npcRole == NPCRole.Standing ? NPCRole.Standing : NPCRole.Solo;
+        yieldCheckTimer = Random.value * 0.2f;
 
         agent = GetComponent<NavMeshAgent>();
         agent.speed = speed;
@@ -128,11 +142,19 @@ public class NPCController : MonoBehaviour
         if (manager == null) return;
 
         animTime += Time.deltaTime;
+        yieldCooldown = Mathf.Max(0f, yieldCooldown - Time.deltaTime);
 
         switch (state)
         {
             case NPCState.Walking:
-                UpdateWalking();
+                CheckForYield();
+                if (state == NPCState.Walking) UpdateWalking();
+                break;
+            case NPCState.Gathering:
+                CheckForYield();
+                break;
+            case NPCState.Yielding:
+                UpdateYielding();
                 break;
             case NPCState.Idle:
                 UpdateIdle();
@@ -157,6 +179,114 @@ public class NPCController : MonoBehaviour
 
         if (Random.value < manager.soloIdleChance) IdleFor(manager.RandomIdleTime());
         else WalkTo(manager.GetFreeDestination(transform.position, manager.wanderRadius), baseSpeed);
+    }
+
+    private void CheckForYield()
+    {
+        yieldCheckTimer -= Time.deltaTime;
+        if (yieldCheckTimer > 0f) return;
+        yieldCheckTimer = 0.1f + Random.value * 0.05f;
+
+        if (yieldCooldown > 0f || HasArrived) return;
+
+        Vector3 forward = TravelDirection();
+        NPCController blocker = manager.FindBlocker(this, forward);
+        if (blocker == null) return;
+
+        resumeState = state;
+        yieldBlocker = blocker;
+        yieldForward = forward;
+        yieldTimer = 0f;
+        state = NPCState.Yielding;
+
+        agent.isStopped = true;
+        agent.velocity = Vector3.zero;
+        agent.updateRotation = false;
+        agent.avoidancePriority = 0;
+    }
+
+    private Vector3 TravelDirection()
+    {
+        Vector3 direction = agent.steeringTarget - transform.position;
+        direction.y = 0f;
+        return direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
+    }
+
+    private void UpdateYielding()
+    {
+        yieldTimer += Time.deltaTime;
+
+        if (yieldTimer >= manager.maxYieldTime)
+        {
+            ResumeFromYield(1.5f);
+            return;
+        }
+
+        if (yieldTimer >= manager.minYieldTime && IsWayClear())
+            ResumeFromYield(0.4f);
+    }
+
+    private bool IsWayClear()
+    {
+        if (yieldBlocker == null || !yieldBlocker.IsMoving) return true;
+
+        Vector3 toBlocker = yieldBlocker.transform.position - transform.position;
+        toBlocker.y = 0f;
+        if (toBlocker.magnitude > manager.yieldDistance) return true;
+        return Vector3.Dot(yieldForward, toBlocker.normalized) < 0.2f;
+    }
+
+    private void ResumeFromYield(float cooldown)
+    {
+        yieldBlocker = null;
+        yieldCooldown = cooldown;
+        walkTimer = 0f;
+        state = resumeState;
+
+        if (agent == null || !agent.isOnNavMesh) return;
+        agent.isStopped = false;
+        agent.updateRotation = true;
+        agent.avoidancePriority = walkingPriority;
+    }
+
+    public bool ShouldGiveWayTo(NPCController other)
+    {
+        if (other.IsYieldOnCooldown) return true;
+        if (Group == null && other.Group != null) return true;
+        if (Group != null && other.Group == null) return false;
+        return CrowdId > other.CrowdId;
+    }
+
+    public void JoinGroup(NPCGroup group)
+    {
+        Group = group;
+    }
+
+    public void SetGroupRole(NPCRole groupRole)
+    {
+        role = groupRole;
+    }
+
+    public void LeaveGroup()
+    {
+        Group = null;
+        role = homeRole;
+        walkingPriority = Random.Range(40, 90);
+
+        if (role == NPCRole.Standing)
+        {
+            IdleFor(manager.RandomIdleTime());
+            LookAround();
+        }
+        else if (Random.value < manager.soloIdleChance)
+        {
+            IdleFor(manager.RandomIdleTime());
+        }
+        else
+        {
+            if (state == NPCState.Yielding) ResumeFromYield(0.4f);
+            WalkTo(manager.GetFreeDestination(transform.position, manager.wanderRadius), baseSpeed);
+        }
     }
 
     private void UpdateIdle()
@@ -258,6 +388,14 @@ public class NPCController : MonoBehaviour
     {
         if (agent == null || !agent.isOnNavMesh) return;
 
+        if (state == NPCState.Yielding)
+        {
+            resumeState = gathering ? NPCState.Gathering : NPCState.Walking;
+            agent.speed = speed;
+            agent.SetDestination(destination);
+            return;
+        }
+
         ResetVisual();
         hasLookPoint = false;
         agent.updateRotation = true;
@@ -272,6 +410,7 @@ public class NPCController : MonoBehaviour
 
     public void IdleFor(float time)
     {
+        yieldBlocker = null;
         StopAgent();
         ResetVisual();
         hasLookPoint = false;
@@ -288,6 +427,7 @@ public class NPCController : MonoBehaviour
 
     public void StartTalking(Vector3 point)
     {
+        yieldBlocker = null;
         StopAgent();
         lookPoint = point;
         hasLookPoint = true;

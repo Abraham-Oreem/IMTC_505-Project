@@ -7,6 +7,7 @@ public class NPCGroup
 
     public readonly List<NPCController> Members = new List<NPCController>();
     public NPCController Leader => Members.Count > 0 ? Members[0] : null;
+    public bool Finished { get; private set; }
 
     private readonly NPCManager manager;
     private Phase phase;
@@ -14,8 +15,11 @@ public class NPCGroup
     private float followTimer;
     private float speakerTimer;
     private float groupSpeed;
+    private float lifetime;
     private int speaker = -1;
     private Vector3 center;
+
+    private float FollowSpacing => Mathf.Max(manager.followDistance, manager.MinSpacing);
 
     public NPCGroup(NPCManager owner)
     {
@@ -27,24 +31,76 @@ public class NPCGroup
         Members.Add(npc);
     }
 
+    public void Remove(NPCController npc)
+    {
+        int index = Members.IndexOf(npc);
+        if (index < 0) return;
+
+        Members.RemoveAt(index);
+        if (Members.Count < 2)
+        {
+            Finished = true;
+            return;
+        }
+
+        RefreshMembers();
+        if (phase == Phase.Walking && index == 0)
+        {
+            StartWalking();
+        }
+        else if (phase == Phase.Talking)
+        {
+            speaker = -1;
+            PickSpeaker();
+        }
+    }
+
     public void Begin()
     {
         if (Members.Count == 0) return;
 
-        groupSpeed = float.MaxValue;
-        foreach (var m in Members) groupSpeed = Mathf.Min(groupSpeed, m.BaseSpeed);
-
-        for (int i = 0; i < Members.Count; i++)
-            Members[i].SetWalkingPriority(20 + i * 5);
-
-        if (Random.value < 0.5f) StartGathering();
+        Prepare();
+        if (Random.value < 0.5f) StartGathering(CurrentCentre());
         else StartWalking();
+    }
+
+    public void BeginAt(Vector3 meetingPoint)
+    {
+        if (Members.Count == 0) return;
+
+        Prepare();
+        StartGathering(meetingPoint);
+    }
+
+    private void Prepare()
+    {
+        lifetime = manager.RandomGroupLifetime();
+        RefreshMembers();
+    }
+
+    private void RefreshMembers()
+    {
+        groupSpeed = float.MaxValue;
+        for (int i = 0; i < Members.Count; i++)
+        {
+            groupSpeed = Mathf.Min(groupSpeed, Members[i].BaseSpeed);
+            Members[i].SetGroupRole(i == 0 ? NPCRole.GroupLeader : NPCRole.GroupMember);
+            Members[i].SetWalkingPriority(20 + i * 5);
+        }
     }
 
     public void Tick(float dt)
     {
+        if (Finished) return;
+
         Members.RemoveAll(m => m == null);
-        if (Members.Count == 0) return;
+        if (Members.Count < 2)
+        {
+            Finished = true;
+            return;
+        }
+
+        lifetime -= dt;
 
         switch (phase)
         {
@@ -73,6 +129,12 @@ public class NPCGroup
 
     private void StartWalking()
     {
+        if (lifetime <= 0f)
+        {
+            Finished = true;
+            return;
+        }
+
         phase = Phase.Walking;
         timer = manager.maxWalkTime;
         followTimer = 0f;
@@ -99,7 +161,8 @@ public class NPCGroup
         timer -= dt;
         if (timer > 0f && !Leader.HasArrived) return;
 
-        if (Random.value < manager.groupTalkChance) StartGathering();
+        if (lifetime <= 0f) Finished = true;
+        else if (Random.value < manager.groupTalkChance) StartGathering(CurrentCentre());
         else StartWalking();
     }
 
@@ -116,20 +179,24 @@ public class NPCGroup
         return manager.SamplePoint(point, 2f, out Vector3 hit) ? hit : lead.position;
     }
 
-    private void StartGathering()
+    private Vector3 CurrentCentre()
     {
-        phase = Phase.Gathering;
-        timer = 10f;
-
         Vector3 sum = Vector3.zero;
         foreach (var m in Members) sum += m.transform.position;
-        center = sum / Members.Count;
-        if (manager.SamplePoint(center, 2f, out Vector3 c)) center = c;
+        return sum / Members.Count;
+    }
+
+    private void StartGathering(Vector3 point)
+    {
+        phase = Phase.Gathering;
+        center = manager.SamplePoint(point, 2f, out Vector3 c) ? c : point;
 
         int n = Members.Count;
         float spacing = Mathf.Max(manager.talkSpacing, manager.MinSpacing);
         float radius = n > 1 ? spacing / (2f * Mathf.Sin(Mathf.PI / n)) : 0f;
         float start = Random.value * 360f;
+        float speed = Mathf.Max(groupSpeed, 1f);
+        float longest = 0f;
 
         var slots = new List<Vector3>();
         for (int i = 0; i < n; i++)
@@ -148,14 +215,20 @@ public class NPCGroup
             foreach (var m in unassigned)
             {
                 float d = (m.transform.position - slot).sqrMagnitude;
-                if (d < bestDist) { bestDist = d; best = m; }
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    best = m;
+                }
             }
-            unassigned.Remove(best);
-            best.WalkTo(slot, Mathf.Max(groupSpeed, 1f), true);
-        }
-    }
 
-    private float FollowSpacing => Mathf.Max(manager.followDistance, manager.MinSpacing);
+            unassigned.Remove(best);
+            longest = Mathf.Max(longest, Mathf.Sqrt(bestDist));
+            best.WalkTo(slot, speed, true);
+        }
+
+        timer = Mathf.Max(10f, longest / speed * 1.5f + 5f);
+    }
 
     private void StartSettling()
     {
@@ -186,7 +259,7 @@ public class NPCGroup
     private bool AllArrived()
     {
         foreach (var m in Members)
-            if (!m.HasArrived) return false;
+            if (m.State != NPCState.Gathering || !m.HasArrived) return false;
         return true;
     }
 }
