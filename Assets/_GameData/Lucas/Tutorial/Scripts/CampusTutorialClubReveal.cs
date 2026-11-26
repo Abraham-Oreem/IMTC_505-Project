@@ -86,10 +86,21 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
         if(col && col.enabled) { var p=col.bounds.center; p.y=col.bounds.min.y; return p; }
         return club.transform.position;
     }
+    float HeightFor(ClubID id) {
+        // Assign heights by club identity, independent of menu order.
+        // Keep Ice Cream at its existing dedicated height.
+        float baseHeight = Mathf.Max(3f,height);
+        switch(id) {
+            case ClubID.IceCream: return iceHeight;
+            case ClubID.TableTennis: return baseHeight-1.6f;
+            case ClubID.Cornhole: return 9f;
+            case ClubID.Motorsport: return 7f;
+            case ClubID.Archery: return baseHeight+3.2f;
+            default: return height;
+        }
+    }
     void Add(ClubID id,Vector3 ground,string name,Sprite logo,Sprite rounded) {
-        // Stagger heights without moving the actual navigation anchors.
-        float[] offsets={0f,1.4f,.7f,2.1f,1.05f};
-        var m=new Marker {ground=ground,height=id==ClubID.IceCream?iceHeight:height+offsets[markers.Count%offsets.Length]};
+        var m=new Marker {ground=ground,height=HeightFor(id)};
         m.root=new GameObject("Tutorial club beacon - "+name); m.root.transform.SetParent(transform,false);
         m.ring=Line(m.root.transform,"Ground ring",.13f,64,true,true);
         m.pulse=Line(m.root.transform,"Pulse",.09f,64,true,true);

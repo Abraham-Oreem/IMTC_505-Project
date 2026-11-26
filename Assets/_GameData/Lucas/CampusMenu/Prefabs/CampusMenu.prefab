@@ -317,7 +317,7 @@ Transform:
   m_GameObject: {fileID: 456772558589161350}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.96, y: 0, z: -16.76}
+  m_LocalPosition: {x: -16.9, y: 0, z: -12.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2735,7 +2735,7 @@ Transform:
   m_GameObject: {fileID: 3036931050270866568}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.85, y: 0, z: 20.81}
+  m_LocalPosition: {x: -8.76, y: 0, z: 21.24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3252,7 +3252,7 @@ Transform:
   m_GameObject: {fileID: 4048379484242598660}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.25, y: 0, z: 8.44}
+  m_LocalPosition: {x: -7.59, y: 0, z: 11.38}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6118,9 +6118,9 @@ MonoBehaviour:
     logo: {fileID: 21300000, guid: a2e978a89e7c4e44d896543bdb176aea, type: 3}
     arrivalAnchor: {fileID: 7991312557378189103}
   - configured: 0
-    id: 0
-    displayName: Club 5 (not configured)
-    logo: {fileID: 0}
+    id: 4
+    displayName: Archery Club
+    logo: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
     arrivalAnchor: {fileID: 3844763052724519531}
   locomotion: {fileID: 0}
   head: {fileID: 0}
@@ -6248,7 +6248,7 @@ Transform:
   m_GameObject: {fileID: 7961984257156327697}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.95, y: 0, z: 7.31}
+  m_LocalPosition: {x: -13.89, y: 0, z: 9.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6354,7 +6354,7 @@ Transform:
   m_GameObject: {fileID: 7998995384374839250}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.02, y: 0, z: 23.41}
+  m_LocalPosition: {x: -7.19, y: 0, z: 3.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

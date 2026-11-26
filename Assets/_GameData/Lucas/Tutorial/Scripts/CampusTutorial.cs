@@ -60,6 +60,11 @@ public class CampusTutorial : MonoBehaviour
     [Range(0f,1f)] public float narrationVolume = .85f;
     public bool playWelcomeOnSceneStart = true;
     CampusTutorialVoice narration;
+    // Scene reloads recreate this component, but the welcome history lasts for
+    // the current application / Play Mode session, not across game launches.
+    static readonly HashSet<string> welcomedScenes = new HashSet<string>();
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetWelcomeHistory() { welcomedScenes.Clear(); }
     void PlayVoice(params string[] clips) {
         if (!enableNarration) { StopVoice(); return; }
         if (!narration) narration = GetComponent<CampusTutorialVoice>();
@@ -114,8 +119,11 @@ public class CampusTutorial : MonoBehaviour
         if (finalHint == "Explore the campus, visit every club, and complete its activity.\nYou can visit the clubs in any order.")
             finalHint = "Visit every club and complete its activity.\nExplore in any order.";
         Resolve(); if (!campusMenu) campusMenu=FindFirstObjectByType<CampusMenu>(); CreateHUD();
-        if (playWelcomeOnSceneStart && stage == Stage.Idle && welcomeBoard && welcomeBoard.activeInHierarchy)
-            PlayVoice("welcome");
+        if (enableNarration && playWelcomeOnSceneStart && stage == Stage.Idle && welcomeBoard && welcomeBoard.activeInHierarchy) {
+            var scene = gameObject.scene;
+            string sceneKey = string.IsNullOrEmpty(scene.path) ? scene.name : scene.path;
+            if (welcomedScenes.Add(sceneKey)) PlayVoice("welcome");
+        }
     }
     void Resolve() {
         var gm = GameManager.Instance;
@@ -414,8 +422,8 @@ public class CampusTutorial : MonoBehaviour
             if (clubReveal.RevealFinished) {
                 revealReady=true;
                 SetHint("Find the Clubs", clubReveal.Count>0 ? "All "+clubReveal.Count+" available clubs revealed.\nLook around to see their markers." : "Club markers are not configured.\nYou can still explore the campus.", "Press B to continue.");
-                if (clubReveal.Count == 5) PlayVoice("club_Revealed");
-                else StopVoice();
+                // This is only a HUD update within the same lesson. Let find_club
+                // finish naturally; B advances to how_to_play and replaces it.
             } else if (discovered!=lastRevealedCount) {
                 lastRevealedCount=discovered;
                 SetHint("Find the Clubs", "Look around slowly.\nFace each club to reveal its marker.", discovered+" / "+clubReveal.Count+" clubs revealed");
