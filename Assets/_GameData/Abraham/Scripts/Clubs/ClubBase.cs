@@ -193,6 +193,12 @@ public abstract class ClubBase : MonoBehaviour
         }
     }
 
+    protected void PulseBothHands(float amplitude, float duration, int count, float gap)
+    {
+        foreach (HandInteractor hand in FindObjectsByType<HandInteractor>())
+            hand.SendHapticPattern(amplitude, duration, count, gap);
+    }
+
     protected virtual void Complete()
     {
         state = ClubState.Complete;

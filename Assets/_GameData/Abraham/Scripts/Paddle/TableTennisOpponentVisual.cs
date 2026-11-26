@@ -89,7 +89,7 @@ public class TableTennisOpponentVisual : MonoBehaviour
     private bool swingIsForehand = true;
     private float swingClock;
     private float swingContact;
-    private bool wasOutgoing;
+    private float serveSwingDelay = -1f;
 
     private float armWeight;
     private float crouch;
@@ -123,12 +123,20 @@ public class TableTennisOpponentVisual : MonoBehaviour
 
     private void OnEnable()
     {
-        if (ai != null) ai.BallReturned += OnBallReturned;
+        if (ai != null)
+        {
+            ai.BallReturned += OnBallReturned;
+            ai.ServeStarted += OnServeStarted;
+        }
     }
 
     private void OnDisable()
     {
-        if (ai != null) ai.BallReturned -= OnBallReturned;
+        if (ai != null)
+        {
+            ai.BallReturned -= OnBallReturned;
+            ai.ServeStarted -= OnServeStarted;
+        }
     }
 
     private void Update()
@@ -153,7 +161,7 @@ public class TableTennisOpponentVisual : MonoBehaviour
             swinging = false;
         }
 
-        DetectServe(live, approachSpeed);
+        UpdateServeSwing();
         AdvanceSwing();
         MoveBody();
         UpdateArmWeight();
@@ -356,17 +364,27 @@ public class TableTennisOpponentVisual : MonoBehaviour
         swingClock += Time.deltaTime * speed;
     }
 
-    private void DetectServe(bool live, float approachSpeed)
+    private void OnServeStarted(float timeToContact)
     {
-        bool outgoing = live && approachSpeed < -minIncomingSpeed;
-        if (outgoing && !wasOutgoing && !swinging && servePoint != null &&
-            (ball.position - servePoint.position).sqrMagnitude < 0.09f)
-        {
-            aimPoint = servePoint.position;
-            PlaySwing(true, forehandContactTime);
-        }
+        serveSwingDelay = timeToContact - backhandContactTime;
+        if (serveSwingDelay <= 0f)
+            StartServeSwing(-serveSwingDelay);
+    }
 
-        wasOutgoing = outgoing;
+    private void UpdateServeSwing()
+    {
+        if (serveSwingDelay < 0f) return;
+
+        serveSwingDelay -= Time.deltaTime;
+        if (serveSwingDelay <= 0f)
+            StartServeSwing(-serveSwingDelay);
+    }
+
+    private void StartServeSwing(float offset)
+    {
+        serveSwingDelay = -1f;
+        if (servePoint != null) aimPoint = servePoint.position;
+        PlaySwing(false, Mathf.Clamp(offset, 0f, backhandContactTime));
     }
 
     private void MoveBody()

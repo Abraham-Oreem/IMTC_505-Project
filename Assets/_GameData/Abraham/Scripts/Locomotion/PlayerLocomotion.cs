@@ -28,6 +28,15 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
     [SerializeField] private float maxSlopeAngle = 30f;
     [SerializeField] private Color validColor = Color.green;
     [SerializeField] private Color invalidColor = Color.red;
+
+    [Header("Teleport Target")]
+    [SerializeField] private LineRenderer targetRing;
+    [SerializeField] private float ringRadius = 0.3f;
+    [SerializeField] private float ringWidth = 0.03f;
+    [SerializeField] private int ringSegments = 48;
+    [SerializeField] private float ringSurfaceOffset = 0.02f;
+    [SerializeField] private float ringPulseAmount = 0.08f;
+    [SerializeField] private float ringPulseSpeed = 4f;
     public VignetteParameters vignetteParameters => vignetteSettings;
 
     private bool turnReady = true;
@@ -44,6 +53,46 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
     {
         arcPoints = new Vector3[arcSegments + 1];
         teleportLine.enabled = false;
+        BuildRing();
+    }
+
+    private void BuildRing()
+    {
+        if (targetRing == null) return;
+
+        targetRing.useWorldSpace = false;
+        targetRing.loop = true;
+        targetRing.positionCount = ringSegments;
+        targetRing.startWidth = ringWidth;
+        targetRing.endWidth = ringWidth;
+        targetRing.alignment = LineAlignment.TransformZ;
+
+        for (int i = 0; i < ringSegments; i++)
+        {
+            float angle = i * Mathf.PI * 2f / ringSegments;
+            targetRing.SetPosition(i, new Vector3(Mathf.Cos(angle) * ringRadius, Mathf.Sin(angle) * ringRadius, 0f));
+        }
+
+        targetRing.enabled = false;
+    }
+
+    private void ShowRing(Vector3 point, Vector3 normal, Color color)
+    {
+        if (targetRing == null) return;
+
+        Transform ring = targetRing.transform;
+        ring.SetPositionAndRotation(point + normal * ringSurfaceOffset, Quaternion.LookRotation(normal));
+        float pulse = 1f + Mathf.Sin(Time.time * ringPulseSpeed) * ringPulseAmount;
+        ring.localScale = Vector3.one * pulse;
+
+        targetRing.startColor = color;
+        targetRing.endColor = color;
+        targetRing.enabled = true;
+    }
+
+    private void HideRing()
+    {
+        if (targetRing != null) targetRing.enabled = false;
     }
 
     public void LockPlayerAt(Vector3 position, bool allowSnapTurn, bool useVignette = true)
@@ -87,6 +136,7 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         isAiming = false;
         hasValidTarget = false;
         teleportLine.enabled = false;
+        HideRing();
     }
 
     private void Update()
@@ -160,6 +210,7 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         {
             isAiming = false;
             teleportLine.enabled = false;
+            HideRing();
 
             if (hasValidTarget)
             {
@@ -187,6 +238,9 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         arcPoints[0] = position;
         int pointCount = 1;
         hasValidTarget = false;
+        bool hitSomething = false;
+        Vector3 hitPoint = Vector3.zero;
+        Vector3 hitNormal = Vector3.up;
 
         for (int i = 0; i < arcSegments; i++)
         {
@@ -197,6 +251,9 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
                                  teleportLayers, QueryTriggerInteraction.Ignore))
             {
                 arcPoints[pointCount++] = hit.point;
+                hitSomething = true;
+                hitPoint = hit.point;
+                hitNormal = hit.normal;
 
                 if (Vector3.Angle(hit.normal, Vector3.up) <= maxSlopeAngle)
                 {
@@ -220,5 +277,8 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         Color c = hasValidTarget ? validColor : invalidColor;
         teleportLine.startColor = c;
         teleportLine.endColor = c;
+
+        if (hitSomething) ShowRing(hitPoint, hitNormal, c);
+        else HideRing();
     }
 }

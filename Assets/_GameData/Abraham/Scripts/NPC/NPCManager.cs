@@ -89,6 +89,7 @@ public class NPCManager : MonoBehaviour
 
     private readonly List<NPCController> npcs = new List<NPCController>();
     private readonly List<NPCGroup> groups = new List<NPCGroup>();
+    private readonly List<GameObject> prefabDeck = new List<GameObject>();
     private float reformTimer;
     private int desiredGroupedPeople;
 
@@ -266,6 +267,7 @@ public class NPCManager : MonoBehaviour
     public void SpawnCrowd()
     {
         ClearCrowd();
+        prefabDeck.Clear();
 
         if (PickPrefab() == null)
         {
@@ -344,7 +346,7 @@ public class NPCManager : MonoBehaviour
     private NPCController Create(NPCRole role, NPCGroup group, Vector3 position)
     {
         Quaternion rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-        GameObject go = Instantiate(PickPrefab(), position, rotation, transform);
+        GameObject go = Instantiate(TakePrefab(), position, rotation, transform);
         go.name = $"NPC_{npcs.Count:00}_{role}";
 
         var agent = go.GetComponent<NavMeshAgent>();
@@ -363,17 +365,21 @@ public class NPCManager : MonoBehaviour
 
     private GameObject PickPrefab()
     {
-        int count = 0;
-        foreach (var p in characterPrefabs) if (IsValidPrefab(p)) count++;
-        if (count == 0) return null;
-
-        int pick = Random.Range(0, count);
-        foreach (var p in characterPrefabs)
+        if (prefabDeck.Count == 0)
         {
-            if (!IsValidPrefab(p)) continue;
-            if (pick-- == 0) return p;
+            foreach (var p in characterPrefabs)
+                if (IsValidPrefab(p) && !prefabDeck.Contains(p)) prefabDeck.Add(p);
+            Shuffle(prefabDeck);
         }
-        return null;
+
+        return prefabDeck.Count > 0 ? prefabDeck[prefabDeck.Count - 1] : null;
+    }
+
+    private GameObject TakePrefab()
+    {
+        GameObject prefab = PickPrefab();
+        if (prefab != null) prefabDeck.RemoveAt(prefabDeck.Count - 1);
+        return prefab;
     }
 
     private static bool IsValidPrefab(GameObject prefab) =>

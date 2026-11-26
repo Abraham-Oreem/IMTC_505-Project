@@ -24,6 +24,7 @@ public sealed class UBCOJournalVRController : MonoBehaviour
 
     [Header("Photo dive (room only)")]
     [Min(0.6f)] public float photoDiveDuration = 1.8f;
+    public BookPortalTransition portalTransition;
 
     [Header("Interaction distances, metres")]
     [Tooltip("Optional legacy field retained so existing prefab values are preserved. The tracked HandInteractor transforms are used instead.")]
@@ -346,15 +347,29 @@ public sealed class UBCOJournalVRController : MonoBehaviour
         if (_photoDiveStarted || aimingHand == null || campusPhotoClickArea == null)
             return false;
 
-        if (!UBCOPhotoDiveTransition.TryBegin(campusPhotoClickArea, photoDiveDuration))
-            return false;
+        // if (!UBCOPhotoDiveTransition.TryBegin(campusPhotoClickArea, photoDiveDuration))
+        //     return false;
 
         // Hide the in-headset hint on this very frame and keep haptics active
         // only until the already-existing black-screen transition finishes.
         if (_roomGuide != null)
             _roomGuide.BeginPhotoDive(aimingHand, photoDiveDuration);
         FreezeBookForDive();
+        if (portalTransition == null || !portalTransition.Begin())
+            StartCoroutine(LoadNextScene());
         return true;
+    }
+
+    private System.Collections.IEnumerator LoadNextScene()
+    {
+        if (GameManager.Instance != null)
+        {
+            Destroy(GameManager.Instance.gameObject);
+            yield return null;
+        }
+
+        yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(
+            "CoutyardMain", UnityEngine.SceneManagement.LoadSceneMode.Single);
     }
 
     private void FreezeBookForDive()

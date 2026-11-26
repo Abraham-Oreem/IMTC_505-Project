@@ -19,12 +19,6 @@ public class HandInteractor : MonoBehaviour
     [SerializeField] private float throwMultiplier = 1f;
     [SerializeField] private float maxThrowVelocity = 20f;
 
-    [Header("Drop (for objects that stay in the hand)")]
-    [SerializeField] private float dropHoldTime = 1f;
-
-    private bool dropButtonHeld;
-    private float dropTimer;
-
     public Hand Hand => hand;
     public event Action<GameObject, GameObject> TargetChanged;
 
@@ -55,15 +49,15 @@ public class HandInteractor : MonoBehaviour
         {
             input.RightTriggerPressed += StartPointing;
             input.RightTriggerReleased += StopPointing;
-            input.RightPrimaryPressed += OnPrimaryPressed;
-            input.RightPrimaryReleased += OnPrimaryReleased;
+            input.RightGripPressed += OnGripPressed;
+            input.RightGripReleased += OnGripReleased;
         }
         else
         {
             input.LeftTriggerPressed += StartPointing;
             input.LeftTriggerReleased += StopPointing;
-            input.LeftPrimaryPressed += OnPrimaryPressed;
-            input.LeftPrimaryReleased += OnPrimaryReleased;
+            input.LeftGripPressed += OnGripPressed;
+            input.LeftGripReleased += OnGripReleased;
         }
     }
 
@@ -76,15 +70,15 @@ public class HandInteractor : MonoBehaviour
         {
             input.RightTriggerPressed -= StartPointing;
             input.RightTriggerReleased -= StopPointing;
-            input.RightPrimaryPressed -= OnPrimaryPressed;
-            input.RightPrimaryReleased -= OnPrimaryReleased;
+            input.RightGripPressed -= OnGripPressed;
+            input.RightGripReleased -= OnGripReleased;
         }
         else
         {
             input.LeftTriggerPressed -= StartPointing;
             input.LeftTriggerReleased -= StopPointing;
-            input.LeftPrimaryPressed -= OnPrimaryPressed;
-            input.LeftPrimaryReleased -= OnPrimaryReleased;
+            input.LeftGripPressed -= OnGripPressed;
+            input.LeftGripReleased -= OnGripReleased;
         }
     }
     private void Update()
@@ -95,20 +89,6 @@ public class HandInteractor : MonoBehaviour
         if (isPointing && held == null)
         {
             UpdateRay();
-        }
-
-        if (dropButtonHeld)
-        {
-            dropTimer += Time.deltaTime;
-
-            if (dropTimer >= dropHoldTime)
-            {
-                dropButtonHeld = false;
-                dropTimer = 0f;
-
-                ForceRelease();
-                SendHaptic(0.5f, 0.1f);
-            }
         }
     }
 
@@ -129,23 +109,16 @@ public class HandInteractor : MonoBehaviour
         return true;
     }
 
-    private void OnPrimaryPressed()
+    private void OnGripPressed()
     {
         if (held == null)
-        {
             TryGrab();
-        }
-        else if (held.StaysInHand)
-        {
-            dropButtonHeld = true;
-            dropTimer = 0f;
-        }
     }
 
-    private void OnPrimaryReleased()
+    private void OnGripReleased()
     {
-        dropButtonHeld = false;
-        dropTimer = 0f;
+        if (held != null)
+            Release();
     }
 
     private void StartPointing()
@@ -157,12 +130,6 @@ public class HandInteractor : MonoBehaviour
     private void StopPointing()
     {
         isPointing = false;
-
-        if (held != null && !held.StaysInHand)
-        {
-            Release();
-        }
-
         rayLine.enabled = false;
         SetTarget(null, null);
     }
@@ -234,6 +201,22 @@ public class HandInteractor : MonoBehaviour
             && capabilities.supportsImpulse)
         {
             device.SendHapticImpulse(0, Mathf.Clamp01(amplitude), duration);
+        }
+    }
+
+    public void SendHapticPattern(float amplitude, float duration, int count, float gap)
+    {
+        if (!isActiveAndEnabled) return;
+        StartCoroutine(HapticPattern(amplitude, duration, count, gap));
+    }
+
+    private System.Collections.IEnumerator HapticPattern(float amplitude, float duration, int count, float gap)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            SendHaptic(amplitude, duration);
+            if (i < count - 1)
+                yield return new WaitForSeconds(duration + gap);
         }
     }
 

@@ -3646,6 +3646,82 @@ MonoBehaviour:
     m_InputActionReference: {fileID: 6040942260621741465, guid: 213949e80a6004d4abc2000fde7faf48, type: 3}
     m_ObjectReferenceObject: {fileID: 0}
     m_ManualValue: 0
+--- !u!1 &1222476878
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1222476880}
+  - component: {fileID: 1222476879}
+  m_Layer: 0
+  m_Name: BookPortalTransition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1222476879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222476878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45a3b329a2134424bba805ee5bb44d56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BookPortalTransition
+  book: {fileID: 1665580182}
+  head: {fileID: 1307688064}
+  rig: {fileID: 1319812049}
+  portalMaterial: {fileID: 2100000, guid: 034abf17fb3550341a3cf39a3bb95cfc, type: 2}
+  glowMaterial: {fileID: 2100000, guid: f922cd81b5c398041bc637600dddee80, type: 2}
+  sceneName: CoutyardMain
+  destinationRigYaw: 84.1
+  riseHeight: 0.35
+  riseDuration: 1.6
+  tiltTowardPlayer: 35
+  bobAmplitude: 0.015
+  bobSpeed: 2.5
+  shakePositionAmount: 0.008
+  shakeRotationAmount: 1.5
+  shakeSpeed: 35
+  riseEffects:
+  - {fileID: 874244544889619525, guid: 0728f683564eb00408dbd34352577569, type: 3}
+  - {fileID: 483918908983999528, guid: 2111d2eee3769bf45925d85467473212, type: 3}
+  portalOpenEffects:
+  - {fileID: 3716275016998676315, guid: 6b37cd66c053f5c438d7a6854a9ee401, type: 3}
+  - {fileID: 4184831820040277122, guid: 1bee58de964145a42bfce895cf98666d, type: 3}
+  effectScale: 0.04
+  effectLifetime: 10
+  openRadius: 0.3
+  openDuration: 0.45
+  holdDuration: 0.6
+  expandDuration: 1.2
+  glowScale: 1.2
+  insideMargin: 0.08
+  insideHoldTime: 0.4
+  openHapticStrength: 0.7
+  insideHapticStrength: 1
+--- !u!4 &1222476880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222476878}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1271712005
 GameObject:
   m_ObjectHideFlags: 0
@@ -3983,7 +4059,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -4234,6 +4310,13 @@ MonoBehaviour:
   maxSlopeAngle: 30
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
+  targetRing: {fileID: 0}
+  ringRadius: 0.3
+  ringWidth: 0.03
+  ringSegments: 48
+  ringSurfaceOffset: 0.02
+  ringPulseAmount: 0.08
+  ringPulseSpeed: 4
 --- !u!114 &1319812048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5484,6 +5567,7 @@ MonoBehaviour:
   campusSceneName: CourtyardMain
   photoClickLoadsScene: 1
   photoDiveDuration: 1.8
+  portalTransition: {fileID: 1222476879}
   trackingSpace: {fileID: 0}
   bookGrabRadius: 0.13
   pageGrabRadius: 0.14
@@ -5492,6 +5576,11 @@ MonoBehaviour:
   gripThreshold: 0.55
   welcomeSignOffset: {x: -1.1, y: 0, z: -0.75}
   roomFloorY: 0
+--- !u!4 &1665580182 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 100002, guid: f3ec53b72214404ab626bbbad8026655, type: 3}
+  m_PrefabInstance: {fileID: 1665580179}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1665580185
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5508,6 +5597,55 @@ MonoBehaviour:
   pageTurn: {fileID: 8300000, guid: bfa6c91056804994fa5ebb4677c01156, type: 3}
   backgroundVolume: 0.35
   pageVolume: 0.85
+--- !u!1 &1733378687
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1733378689}
+  - component: {fileID: 1733378688}
+  m_Layer: 0
+  m_Name: Global Volume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1733378688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1733378687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 0ce8e8c38c658b84da74874047f6aa14, type: 2}
+--- !u!4 &1733378689
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1733378687}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1740930030
 GameObject:
   m_ObjectHideFlags: 0
@@ -6631,3 +6769,5 @@ SceneRoots:
   - {fileID: 1319812049}
   - {fileID: 1665580179}
   - {fileID: 1892466581}
+  - {fileID: 1222476880}
+  - {fileID: 1733378689}

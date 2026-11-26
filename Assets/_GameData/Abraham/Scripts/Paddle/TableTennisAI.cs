@@ -11,13 +11,22 @@ public class TableTennisAI : MonoBehaviour
     [SerializeField] private float minShotSpeed = 3.5f;
     [SerializeField] private float maxShotSpeed = 5f;
 
+    [Header("Serve Toss")]
+    [SerializeField] private float tossSpeed = 2.6f;
+    [SerializeField] private float strikeHeight = 0.12f;
+
     [Header("Other")]
     [SerializeField] private float cooldown = 0.2f;
     [SerializeField] private bool showDebugTarget = true;
 
     public event System.Action BallReturned;
+    public event System.Action<float> ServeStarted;
+    public event System.Action Served;
+
+    public bool IsServing => serving;
 
     private float lastReturnTime = -1f;
+    private bool serving;
 
     private Quaternion FlatRotation => Quaternion.Euler(0f, targetArea.eulerAngles.y, 0f);
 
@@ -29,6 +38,7 @@ public class TableTennisAI : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Ball")) return;
+        if (serving) return;
         if (Time.time - lastReturnTime < cooldown) return;
 
         Rigidbody ball = other.attachedRigidbody;
@@ -63,6 +73,48 @@ public class TableTennisAI : MonoBehaviour
 
         ball.linearVelocity = GetLaunchVelocity(from, GetRandomTargetPoint(), minShotSpeed, 9.8f);
         lastReturnTime = Time.time;
+    }
+
+    public void TossAndServe(Rigidbody ball, Vector3 from)
+    {
+        if (serving || ball == null) return;
+        StartCoroutine(TossRoutine(ball, from));
+    }
+
+    public void CancelServe()
+    {
+        StopAllCoroutines();
+        serving = false;
+    }
+
+    private System.Collections.IEnumerator TossRoutine(Rigidbody ball, Vector3 from)
+    {
+        serving = true;
+
+        ball.isKinematic = false;
+        ball.linearVelocity = Vector3.zero;
+        ball.angularVelocity = Vector3.zero;
+        ball.position = from;
+        ball.transform.position = from;
+        ball.linearVelocity = Vector3.up * tossSpeed;
+
+        float gravity = -Physics.gravity.y;
+        float peak = tossSpeed * tossSpeed / (2f * gravity);
+        float fall = Mathf.Max(0f, peak - strikeHeight);
+        float duration = tossSpeed / gravity + Mathf.Sqrt(2f * fall / gravity);
+
+        ServeStarted?.Invoke(duration);
+
+        float timer = 0f;
+        while (timer < duration)
+        {
+            yield return new WaitForFixedUpdate();
+            timer += Time.fixedDeltaTime;
+        }
+
+        serving = false;
+        Serve(ball, ball.position);
+        Served?.Invoke();
     }
 
     private Vector3 GetRandomTargetPoint()

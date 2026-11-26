@@ -15,7 +15,16 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     [SerializeField] private float emissionIntensity = 2.5f;
     [SerializeField] private bool staysInHand = false;
 
+    [Header("Haptics")]
+    [SerializeField] private float grabHapticStrength = 0.3f;
+    [SerializeField] private float grabHapticDuration = 0.05f;
+    [SerializeField] private float throwHapticStrength = 0.4f;
+    [SerializeField] private float throwHapticFullSpeed = 4f;
+
     public bool StaysInHand => staysInHand;
+    public HandInteractor LastHolder => lastHolder;
+
+    private HandInteractor lastHolder;
 
     private Highlighter highlighter;
     private int hoverCount;
@@ -64,6 +73,9 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     public virtual void OnGrab(HandInteractor hand)
     {
         holder = hand;
+        lastHolder = hand;
+        if (grabHapticStrength > 0f)
+            hand.SendHaptic(grabHapticStrength, grabHapticDuration);
         rb.isKinematic = true;
         rb.detectCollisions = false;
         if (snapToHand)
@@ -85,6 +97,13 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
 
     public virtual void OnRelease(Vector3 velocity)
     {
+        if (holder != null && throwHapticStrength > 0f)
+        {
+            float speed = Mathf.Clamp01(velocity.magnitude / Mathf.Max(0.01f, throwHapticFullSpeed));
+            if (speed > 0.2f)
+                holder.SendHaptic(throwHapticStrength * speed, 0.04f);
+        }
+
         holder = null;
         rb.isKinematic = false;
         rb.detectCollisions = true;

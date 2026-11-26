@@ -22,9 +22,13 @@ public class TableTennisClub : ClubBase
     [SerializeField] private TableTennisPaddle paddle;
     [SerializeField] private HandInteractor paddleHand;
 
+    [Header("Haptics")]
+    [SerializeField] private float serveHapticStrength = 0.25f;
+    [SerializeField] private float returnHapticStrength = 0.45f;
+    [SerializeField] private float missHapticStrength = 0.3f;
+
     [Header("Rally Timing")]
-    [SerializeField] private float firstServeDelay = 2f;
-    [SerializeField] private float serveDelay = 1.25f;
+    [SerializeField] private float respawnDelay = 0.75f;
     [Tooltip("A ball that barely moves for this long is treated as dead")]
     [SerializeField] private float stallTime = 1.5f;
     [Tooltip("How far below the table top the ball can fall before it's a miss")]
@@ -38,7 +42,8 @@ public class TableTennisClub : ClubBase
     private int bestRally;
 
     private bool ballLive;
-    private float serveTimer = -1f;
+    private bool awaitingServe;
+    private float respawnTimer = -1f;
     private float stallTimer;
     private bool freePlay;
 
@@ -52,16 +57,27 @@ public class TableTennisClub : ClubBase
         base.Start();
 
         if (ball != null) ballGrab = ball.GetComponent<GrabbableObject>();
-        if (ai != null) ai.BallReturned += OnBallReturned;
+        if (ai != null)
+        {
+            ai.BallReturned += OnBallReturned;
+            ai.Served += OnServed;
+        }
         if (net != null) net.BallHitNet += OnBallHitNet;
+        GameManager.Instance.VRInput.RightPrimaryPressed += OnServePressed;
     }
 
     protected override void OnDestroy()
     {
         base.OnDestroy();
 
-        if (ai != null) ai.BallReturned -= OnBallReturned;
+        if (ai != null)
+        {
+            ai.BallReturned -= OnBallReturned;
+            ai.Served -= OnServed;
+        }
         if (net != null) net.BallHitNet -= OnBallHitNet;
+        if (GameManager.Instance != null)
+            GameManager.Instance.VRInput.RightPrimaryPressed -= OnServePressed;
     }
 
     protected override void StartActivity()
@@ -73,8 +89,7 @@ public class TableTennisClub : ClubBase
         freePlay = false;
 
         GivePaddle();
-        QueueServe(firstServeDelay);
-        ShowScorePanel();
+        ResetBallForServe();
     }
 
     protected override bool CheckCompletion() => returns >= returnsToWin;
@@ -83,8 +98,10 @@ public class TableTennisClub : ClubBase
     {
         freePlay = false;
         ballLive = false;
-        serveTimer = -1f;
+        awaitingServe = false;
+        respawnTimer = -1f;
         base.Complete();
+        PulseBothHands(0.9f, 0.1f, 3, 0.07f);
     }
 
     protected override string GetCompletionBody()
@@ -97,8 +114,7 @@ public class TableTennisClub : ClubBase
     {
         // Player chose to keep playing.
         freePlay = true;
-        QueueServe(serveDelay);
-        ShowScorePanel();
+        ResetBallForServe();
     }
 
     protected override void OnPlayerEnterZone()
@@ -107,8 +123,7 @@ public class TableTennisClub : ClubBase
 
         if (state == ClubState.Active)
         {
-            ShowScorePanel();
-            QueueServe(serveDelay);
+            ResetBallForServe();
         }
         else if (state == ClubState.Complete)
         {
@@ -120,7 +135,9 @@ public class TableTennisClub : ClubBase
     {
         base.OnPlayerExitZone();
         ballLive = false;
-        serveTimer = -1f;
+        awaitingServe = false;
+        respawnTimer = -1f;
+        if (ai != null) ai.CancelServe();
     }
 
     protected override void Update()
@@ -132,38 +149,81 @@ public class TableTennisClub : ClubBase
         // Player is holding the ball: wait until they let go.
         if (ballGrab != null && ballGrab.IsHeld)
         {
+            if (ai != null && ai.IsServing) ai.CancelServe();
             ballLive = false;
-            if (serveTimer < 0f) QueueServe(serveDelay);
+            awaitingServe = false;
+            respawnTimer = -1f;
             return;
         }
 
-        if (serveTimer >= 0f)
+        if (respawnTimer >= 0f)
         {
-            serveTimer -= Time.deltaTime;
-            if (serveTimer <= 0f) Serve();
+            respawnTimer -= Time.deltaTime;
+            if (respawnTimer <= 0f) ResetBallForServe();
             return;
         }
 
-        if (ballLive && IsBallDead())
-            RegisterMiss();
+        if (awaitingServe || (ai != null && ai.IsServing)) return;
+
+        if (ballLive)
+        {
+            if (IsBallDead()) RegisterMiss();
+        }
+        else if (IsBallDead())
+        {
+            QueueRespawn();
+        }
     }
 
     // ---------- Rally ----------
 
-    private void Serve()
+    private void OnServePressed()
     {
-        serveTimer = -1f;
-        if (ai == null || servePoint == null) return;
+        if (!ShouldPlay || !awaitingServe) return;
+        if (ai == null || servePoint == null || ai.IsServing) return;
+        if (ballGrab != null && ballGrab.IsHeld) return;
 
-        ai.Serve(ball, servePoint.position);
-        ballLive = true;
-        stallTimer = 0f;
+        awaitingServe = false;
+        ai.TossAndServe(ball, servePoint.position);
+        HandInteractor hand = PaddleHolder();
+        if (hand != null) hand.SendHaptic(serveHapticStrength, 0.04f);
+        ShowScorePanel();
     }
 
-    private void QueueServe(float delay)
+    private void OnServed()
+    {
+        if (!ShouldPlay) return;
+
+        ballLive = true;
+        stallTimer = 0f;
+        ShowScorePanel();
+    }
+
+    private void ResetBallForServe()
     {
         ballLive = false;
-        serveTimer = delay;
+        respawnTimer = -1f;
+        stallTimer = 0f;
+
+        if (ball == null || servePoint == null) return;
+        if (ballGrab != null && ballGrab.IsHeld) return;
+        if (ai != null) ai.CancelServe();
+
+        ball.linearVelocity = Vector3.zero;
+        ball.angularVelocity = Vector3.zero;
+        ball.isKinematic = true;
+        ball.position = servePoint.position;
+        ball.transform.position = servePoint.position;
+
+        awaitingServe = true;
+        ShowScorePanel();
+    }
+
+    private void QueueRespawn()
+    {
+        ballLive = false;
+        awaitingServe = false;
+        respawnTimer = respawnDelay;
     }
 
     private bool IsBallDead()
@@ -196,6 +256,9 @@ public class TableTennisClub : ClubBase
         bestRally = Mathf.Max(bestRally, rally);
         stallTimer = 0f;
 
+        HandInteractor hand = PaddleHolder();
+        if (hand != null) hand.SendHapticPattern(returnHapticStrength, 0.05f, 2, 0.05f);
+
         ShowScorePanel();
     }
 
@@ -209,8 +272,16 @@ public class TableTennisClub : ClubBase
     {
         misses++;
         rally = 0;
-        QueueServe(serveDelay);
+        HandInteractor hand = PaddleHolder();
+        if (hand != null) hand.SendHaptic(missHapticStrength, 0.18f);
+        QueueRespawn();
         ShowScorePanel();
+    }
+
+    private HandInteractor PaddleHolder()
+    {
+        if (paddle != null && paddle.Holder != null) return paddle.Holder;
+        return paddleHand;
     }
 
     private void GivePaddle()
@@ -234,6 +305,7 @@ public class TableTennisClub : ClubBase
             : $"Returns: {returns} / {returnsToWin}";
 
         string body = $"{goal}\nMisses: {misses}\nRally: {rally}   Best: {bestRally}";
+        if (awaitingServe) body += "\n\nPress A to have your opponent serve.";
         if (done) body += "\n\nChallenge complete! Free play.";
 
         ShowPanel(data.title, body, data.logo, done ? "Free play" : "Good luck!");
