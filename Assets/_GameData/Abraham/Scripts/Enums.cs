@@ -5,7 +5,7 @@ public enum ClubID
     TableTennis,
     Debate,
     Motorsport,
-    Fraternity,
+    Archery,
     VideoGame,
     IceCream
 }

@@ -315,6 +315,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!54 &17405060
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4754,6 +4758,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!54 &350969159
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4939,6 +4947,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!54 &353373431
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -5698,6 +5710,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!1 &398196250
 GameObject:
   m_ObjectHideFlags: 0
@@ -6106,6 +6122,39 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 427927084}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &430724530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 430724531}
+  m_Layer: 0
+  m_Name: ArcheryRange
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &430724531
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 430724530}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5034847033332081472}
+  - {fileID: 3650871271726314413}
+  m_Father: {fileID: 1788274104}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &431959728
 GameObject:
   m_ObjectHideFlags: 0
@@ -6271,6 +6320,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!1001 &433442351
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9951,8 +10004,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifierVolume
   m_SerializedVersion: 0
-  m_Size: {x: 1.7, y: 1.6, z: 2.5}
-  m_Center: {x: -2.9, y: -0.12510009, z: 11.5}
+  m_Size: {x: 2.7441664, y: 1.6, z: 5.91539}
+  m_Center: {x: -5.9387927, y: -0.12510008, z: 14.692425}
   m_Area: 1
   m_AffectedAgents: ffffffffi
 --- !u!1001 &732106190
@@ -11485,6 +11538,8 @@ MonoBehaviour:
   targetAreaSize: {x: 1, y: 0.8}
   minShotSpeed: 3.5
   maxShotSpeed: 4
+  tossSpeed: 2.6
+  strikeHeight: 0.12
   cooldown: 0.2
   showDebugTarget: 1
 --- !u!65 &853935657
@@ -13119,6 +13174,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!1001 &1006010156
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16054,6 +16113,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!54 &1216622451
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -16925,15 +16988,19 @@ MonoBehaviour:
   snapToHand: 1
   holdOffsetLeft:
     position: {x: 0, y: 0, z: 0.1}
-    rotation: {x: 0, y: -0.70710677, z: 0, w: 0.70710677}
+    rotation: {x: -0.49999997, y: 0.49999997, z: -0.49999997, w: -0.49999997}
   holdOffsetRight:
     position: {x: 0, y: 0, z: 0.1}
-    rotation: {x: 0, y: -0.70710677, z: 0, w: 0.70710677}
+    rotation: {x: -0.49999997, y: 0.49999997, z: -0.49999997, w: -0.49999997}
   flyToHandTime: 0.15
   highlightRenderers: []
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 1
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
   grabCollider: {fileID: 1059953374}
 --- !u!54 &1281348034
 Rigidbody:
@@ -17320,6 +17387,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!54 &1295264923
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -17733,6 +17804,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!1 &1309887586
 GameObject:
   m_ObjectHideFlags: 0
@@ -18245,19 +18320,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -10.33
+      value: -13.58
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.16073602
+      value: -0.02
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -22.75
+      value: -16.38
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.007530901
+      value: 0.43152934
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalRotation.x
@@ -18265,7 +18340,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9999717
+      value: 0.90209895
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalRotation.z
@@ -18277,7 +18352,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 179.137
+      value: 128.871
       objectReference: {fileID: 0}
     - target: {fileID: 4076553638285934407, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -18479,6 +18554,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!96 &1354702224
 TrailRenderer:
   serializedVersion: 4
@@ -21493,7 +21572,7 @@ Transform:
   m_GameObject: {fileID: 1598749069}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.127, y: -0.122, z: -0.133}
   m_LocalScale: {x: 0.44316, y: 0.44316, z: 0.44316}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22706,7 +22785,6 @@ MonoBehaviour:
   velocityFrames: 6
   throwMultiplier: 1
   maxThrowVelocity: 20
-  dropHoldTime: 1
 --- !u!1001 &1721131178
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23487,7 +23565,7 @@ MonoBehaviour:
   - {fileID: 8054323500185816644, guid: 23e2dcc01aeae484b9831a095e6616cd, type: 3}
   - {fileID: 4782133636173357395, guid: aed9d1bde52b95c4b8fe0d93b0d8dd87, type: 3}
   spawnOnStart: 1
-  totalPopulation: 20
+  totalPopulation: 10
   soloShare: 35
   standingShare: 15
   groupShare: 50
@@ -23570,7 +23648,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -7.23
+      value: -2.55
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -23578,11 +23656,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 28.46
+      value: 6.9
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalRotation.x
@@ -23590,11 +23668,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -23602,11 +23680,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 736242997079098491, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_Center.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 736242997079098491, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_Center.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 736242997079098491, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_Center.z
+      value: -3.552
+      objectReference: {fileID: 0}
+    - target: {fileID: 1121720738442171807, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.042
+      objectReference: {fileID: 0}
+    - target: {fileID: 1121720738442171807, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.552
       objectReference: {fileID: 0}
     - target: {fileID: 1386523322383470730, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -23616,6 +23714,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 74dfeb26bdcbece4e955530cbaf48aa0, type: 2}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_text
+      value: Archery Club
+      objectReference: {fileID: 0}
     - target: {fileID: 3145781025085019727, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -23692,9 +23794,13 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 7138286986252233395, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
     - target: {fileID: 7183591940449519831, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_Name
-      value: FraternityClub
+      value: ArcheryClub
       objectReference: {fileID: 0}
     - target: {fileID: 7703785559467798110, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: headerColor.b
@@ -23708,6 +23814,10 @@ PrefabInstance:
       propertyPath: headerColor.r
       value: 0.83137256
       objectReference: {fileID: 0}
+    - target: {fileID: 7957664944077330846, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
     - target: {fileID: 8138743203463253846, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -23716,18 +23826,118 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: bafcb18f4e0c8394aac61733a776af5c, type: 2}
+    - target: {fileID: 8278187934217245372, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
     - target: {fileID: 8903081613821384940, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: bafcb18f4e0c8394aac61733a776af5c, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 430724531}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7183591940449519831, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 447517995}
+    - targetCorrespondingSourceObject: {fileID: 7183591940449519831, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1788274105}
   m_SourcePrefab: {fileID: 100100000, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+--- !u!1 &1788274098 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4092191174808605290, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+  m_PrefabInstance: {fileID: 1788274097}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1788274099 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+  m_PrefabInstance: {fileID: 1788274097}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &1788274100 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7703785559467798110, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+  m_PrefabInstance: {fileID: 1788274097}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 545070fe9357cac46b621eb290f29b22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClubInfoPanel
+--- !u!114 &1788274101 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7138286986252233395, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+  m_PrefabInstance: {fileID: 1788274097}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &1788274102 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8278187934217245372, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+  m_PrefabInstance: {fileID: 1788274097}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &1788274103 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7957664944077330846, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+  m_PrefabInstance: {fileID: 1788274097}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!4 &1788274104 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+  m_PrefabInstance: {fileID: 1788274097}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1788274105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 447517992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 515783ebe39bbec4a877f36b09c3f48d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArcheryClub
+  data: {fileID: 11400000, guid: ed7cfcc413a55934390bd61111f75cef, type: 2}
+  logos:
+  - {fileID: 1788274103}
+  - {fileID: 1788274102}
+  - {fileID: 1788274101}
+  infoPanel: {fileID: 1788274100}
+  clubTitle: {fileID: 1788274099}
+  playingZone: {fileID: 1788274098}
+  bow: {fileID: 3650871271726314414}
+  bowHand: {fileID: 1716547446}
+  target: {fileID: 5034847033332081471}
+  pointsToWin: 15
+  maxArrowsInWorld: 10
 --- !u!1001 &1790082958
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24322,7 +24532,6 @@ MonoBehaviour:
   velocityFrames: 6
   throwMultiplier: 1
   maxThrowVelocity: 20
-  dropHoldTime: 1
 --- !u!1001 &1811817726
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24423,7 +24632,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -15.1
+      value: -12.15
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -24431,23 +24640,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 25.82
+      value: 27.79
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.9401619
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.34072825
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -24455,7 +24664,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 320.157
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8196666246489909084, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -25128,15 +25337,19 @@ MonoBehaviour:
   snapToHand: 1
   holdOffsetLeft:
     position: {x: 0, y: 0, z: 0.1}
-    rotation: {x: 0, y: -0.70710677, z: 0, w: 0.70710677}
+    rotation: {x: -0.49999997, y: 0.49999997, z: -0.49999997, w: -0.49999997}
   holdOffsetRight:
     position: {x: 0, y: 0, z: 0.1}
-    rotation: {x: 0, y: -0.70710677, z: 0, w: 0.70710677}
+    rotation: {x: -0.49999997, y: 0.49999997, z: -0.49999997, w: -0.49999997}
   flyToHandTime: 0.15
   highlightRenderers: []
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 1
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
   grabCollider: {fileID: 1492585935}
 --- !u!114 &1853490471
 MonoBehaviour:
@@ -27752,6 +27965,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!1001 &2010812557
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28367,8 +28584,10 @@ MonoBehaviour:
   returnsToWin: 5
   paddle: {fileID: 1853490470}
   paddleHand: {fileID: 1811515867}
-  firstServeDelay: 2
-  serveDelay: 1.25
+  serveHapticStrength: 0.25
+  returnHapticStrength: 0.45
+  missHapticStrength: 0.3
+  respawnDelay: 0.75
   stallTime: 1.5
   missDropBelowTable: 0.25
   outOfBoundsDistance: 4
@@ -29154,6 +29373,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!1 &2140236676
 GameObject:
   m_ObjectHideFlags: 0
@@ -30668,7 +30891,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.2
+      value: -2.7
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -30676,7 +30899,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 11.42
+      value: 13.75
       objectReference: {fileID: 0}
     - target: {fileID: 425711168512500880, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -31398,6 +31621,87 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &3650871271726314412
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 430724531}
+    m_Modifications:
+    - target: {fileID: 2188828339495169656, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: leftHand
+      value: 
+      objectReference: {fileID: 1716547446}
+    - target: {fileID: 2188828339495169656, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: rightHand
+      value: 
+      objectReference: {fileID: 1811515867}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.001463771
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.87504786
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.3900002
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5639748796616081495, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+      propertyPath: m_Name
+      value: ArcheryBow
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+--- !u!4 &3650871271726314413 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4211290012789007493, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+  m_PrefabInstance: {fileID: 3650871271726314412}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3650871271726314414 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2188828339495169656, guid: fa99281ebccfbc941b8998163bf57be0, type: 3}
+  m_PrefabInstance: {fileID: 3650871271726314412}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3043618bea0a156458cbaf264f9023aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArcheryBow
 --- !u!1 &3658530252884006410
 GameObject:
   m_ObjectHideFlags: 0
@@ -32261,6 +32565,79 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &5034847033332081470
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 430724531}
+    m_Modifications:
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.15304658
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -2.41
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6638144
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7478974
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -96.817
+      objectReference: {fileID: 0}
+    - target: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5766193158380274383, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+      propertyPath: m_Name
+      value: ArcheryTarget
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+--- !u!114 &5034847033332081471 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4947188927982165375, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+  m_PrefabInstance: {fileID: 5034847033332081470}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa9235c5f65112e41881ecb37e916d80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArcheryTarget
+--- !u!4 &5034847033332081472 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4620307612193145765, guid: 4ae3f38a60402ea43941122ecf40f7e2, type: 3}
+  m_PrefabInstance: {fileID: 5034847033332081470}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &5072068825421897239
 GameObject:
   m_ObjectHideFlags: 0
@@ -32716,6 +33093,7 @@ MonoBehaviour:
   holeTrigger: {fileID: 1893669162}
   beanBagTag: BeanBag
   bagsToWin: 4
+  scoreHapticStrength: 0.8
   beanBags:
   - {fileID: 8164078558448262347}
   - {fileID: 17405064}
@@ -33562,6 +33940,10 @@ MonoBehaviour:
   hoverColor: {r: 0.1, g: 0.45, b: 1, a: 1}
   emissionIntensity: 2.5
   staysInHand: 0
+  grabHapticStrength: 0.3
+  grabHapticDuration: 0.05
+  throwHapticStrength: 0.4
+  throwHapticFullSpeed: 4
 --- !u!54 &8164078558448262345
 Rigidbody:
   m_ObjectHideFlags: 0

@@ -346,15 +346,28 @@ public sealed class UBCOJournalVRController : MonoBehaviour
         if (_photoDiveStarted || aimingHand == null || campusPhotoClickArea == null)
             return false;
 
-        if (!UBCOPhotoDiveTransition.TryBegin(campusPhotoClickArea, photoDiveDuration))
-            return false;
+        // if (!UBCOPhotoDiveTransition.TryBegin(campusPhotoClickArea, photoDiveDuration))
+        //     return false;
 
         // Hide the in-headset hint on this very frame and keep haptics active
         // only until the already-existing black-screen transition finishes.
         if (_roomGuide != null)
             _roomGuide.BeginPhotoDive(aimingHand, photoDiveDuration);
         FreezeBookForDive();
+        StartCoroutine(LoadNextScene());
         return true;
+    }
+
+    private System.Collections.IEnumerator LoadNextScene()
+    {
+        if (GameManager.Instance != null)
+        {
+            Destroy(GameManager.Instance.gameObject);
+            yield return null;
+        }
+
+        yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(
+            "CoutyardMain", UnityEngine.SceneManagement.LoadSceneMode.Single);
     }
 
     private void FreezeBookForDive()

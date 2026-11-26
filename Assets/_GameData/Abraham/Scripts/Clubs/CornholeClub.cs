@@ -8,6 +8,7 @@ public class CornholeClub : ClubBase
     [SerializeField] private HitSound holeTrigger;
     [SerializeField] private string beanBagTag = "BeanBag";
     [SerializeField] private int bagsToWin = 4;
+    [SerializeField] private float scoreHapticStrength = 0.8f;
 
     [Tooltip("All bean bags; they return to their start spot when they hit the floor")]
     [SerializeField] private List<BeanBagRespawn> beanBags = new List<BeanBagRespawn>();
@@ -56,6 +57,12 @@ public class CornholeClub : ClubBase
 
     protected override bool CheckCompletion() => score >= bagsToWin;
 
+    protected override void Complete()
+    {
+        base.Complete();
+        PulseBothHands(0.9f, 0.1f, 3, 0.07f);
+    }
+
     protected override void OnPlayerEnterZone()
     {
         base.OnPlayerEnterZone();
@@ -79,6 +86,10 @@ public class CornholeClub : ClubBase
         if (!scoredThisThrow.Add(bag)) return;
 
         score++;
+
+        GrabbableObject grab = bag.GetComponent<GrabbableObject>();
+        if (grab != null && grab.LastHolder != null)
+            grab.LastHolder.SendHapticPattern(scoreHapticStrength, 0.08f, 2, 0.06f);
 
         ShowScorePanel();
     }
