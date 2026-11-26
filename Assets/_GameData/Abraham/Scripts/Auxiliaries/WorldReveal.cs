@@ -17,12 +17,105 @@ public class WorldReveal : MonoBehaviour
     [Tooltip("Skip the reveal: the whole world is visible straight away")]
     public bool skipReveal = false;
 
+    [Header("Objects without the reveal shader")]
+    public bool hideNonShaderObjects = true;
+    public Transform[] ignoreRoots;
+
     float timer = 0f;
+
+    readonly System.Collections.Generic.List<Canvas> canvases = new System.Collections.Generic.List<Canvas>();
+    readonly System.Collections.Generic.List<Renderer> renderers = new System.Collections.Generic.List<Renderer>();
+    readonly System.Collections.Generic.HashSet<Object> hiddenByReveal = new System.Collections.Generic.HashSet<Object>();
+    bool revealFinished;
+
+    void Start()
+    {
+        if (!hideNonShaderObjects || skipReveal) return;
+
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
+        {
+            if (!canvas.isRootCanvas || canvas.renderMode != RenderMode.WorldSpace || IsIgnored(canvas.transform)) continue;
+            canvases.Add(canvas);
+        }
+
+        foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsInactive.Include))
+        {
+            if (IsIgnored(r.transform)) continue;
+            if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+            if (r.GetComponentInParent<Canvas>(true) != null) continue;
+            if (UsesRevealShader(r) || IsInvisible(r)) continue;
+            renderers.Add(r);
+        }
+    }
+
+    bool IsIgnored(Transform t)
+    {
+        if (player != null && t.IsChildOf(player.root)) return true;
+        if (ignoreRoots != null)
+            foreach (Transform root in ignoreRoots)
+                if (root != null && t.IsChildOf(root)) return true;
+        return false;
+    }
+
+    static bool UsesRevealShader(Renderer r)
+    {
+        foreach (Material m in r.sharedMaterials)
+            if (m != null && m.shader != null && m.shader.name.Contains("RevealShader")) return true;
+        return false;
+    }
+
+    static bool IsInvisible(Renderer r)
+    {
+        foreach (Material m in r.sharedMaterials)
+            if (m != null && m.name.Contains("Invisible")) return true;
+        return false;
+    }
+
+    void UpdateNonShaderObjects(float radius, Vector3 center, bool showAll)
+    {
+        if (revealFinished) return;
+
+        float sqr = radius * radius;
+
+        foreach (Canvas canvas in canvases)
+        {
+            if (canvas == null) continue;
+            bool inside = showAll || (canvas.transform.position - center).sqrMagnitude <= sqr;
+            Apply(canvas, inside, canvas.enabled, v => canvas.enabled = v);
+        }
+
+        foreach (Renderer r in renderers)
+        {
+            if (r == null) continue;
+            bool inside = showAll || (r.bounds.center - center).sqrMagnitude <= sqr;
+            Apply(r, inside, r.enabled, v => r.enabled = v);
+        }
+
+        if (showAll)
+        {
+            revealFinished = true;
+            hiddenByReveal.Clear();
+        }
+    }
+
+    void Apply(Object target, bool inside, bool enabled, System.Action<bool> set)
+    {
+        if (!inside && enabled)
+        {
+            set(false);
+            hiddenByReveal.Add(target);
+        }
+        else if (inside && hiddenByReveal.Remove(target))
+        {
+            set(true);
+        }
+    }
 
     void Update()
     {
         if (skipReveal)
         {
+            if (player != null) UpdateNonShaderObjects(maxRadius, player.position, true);
             // Bubble fully open so nothing is hidden.
             Shader.SetGlobalFloat("_RevealRadius", maxRadius);
             if (player != null) Shader.SetGlobalVector("_RevealCenter", player.position);
@@ -39,5 +132,8 @@ public class WorldReveal : MonoBehaviour
 
         Shader.SetGlobalFloat("_RevealRadius", radius);
         Shader.SetGlobalVector("_RevealCenter", player.position);
+
+        if (hideNonShaderObjects)
+            UpdateNonShaderObjects(radius, player.position, t >= 1f);
     }
 }

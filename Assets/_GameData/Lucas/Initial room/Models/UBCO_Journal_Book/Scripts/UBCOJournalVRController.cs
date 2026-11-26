@@ -24,6 +24,7 @@ public sealed class UBCOJournalVRController : MonoBehaviour
 
     [Header("Photo dive (room only)")]
     [Min(0.6f)] public float photoDiveDuration = 1.8f;
+    public BookPortalTransition portalTransition;
 
     [Header("Interaction distances, metres")]
     [Tooltip("Optional legacy field retained so existing prefab values are preserved. The tracked HandInteractor transforms are used instead.")]
@@ -354,7 +355,8 @@ public sealed class UBCOJournalVRController : MonoBehaviour
         if (_roomGuide != null)
             _roomGuide.BeginPhotoDive(aimingHand, photoDiveDuration);
         FreezeBookForDive();
-        StartCoroutine(LoadNextScene());
+        if (portalTransition == null || !portalTransition.Begin())
+            StartCoroutine(LoadNextScene());
         return true;
     }
 
