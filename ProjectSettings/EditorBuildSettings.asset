@@ -20,6 +20,12 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/_GameData/Lucas/IceCreamClub/Scenes/IceCream.unity
     guid: f35dcee2801867e46abaf05bfb15fa09
+  - enabled: 0
+    path: Assets/_GameData/Lucas/Tutorial/Scenes/CoutyardMain.unity
+    guid: 425532aae45860540913c3a2816e6038
+  - enabled: 0
+    path: Assets/_GameData/Lucas/Tutorial/Scenes/CoutyardMain 1.unity
+    guid: b3d37272cd7bb5640b71e26a9e3c680c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 213949e80a6004d4abc2000fde7faf48, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: f59592eb313753d48bf2273051b097dd, type: 2}

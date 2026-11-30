@@ -1,0 +1,42 @@
+newmtl Graphite
+Kd 0.1200 0.1600 0.2000
+Ka 0.1 0.1 0.1
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl Gold
+Kd 0.8200 0.6500 0.3500
+Ka 0.1 0.1 0.1
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl Navy
+Kd 0.0350 0.1050 0.1900
+Ka 0.1 0.1 0.1
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl White
+Kd 0.9700 0.9700 0.9400
+Ka 0.1 0.1 0.1
+Ks 0.2 0.2 0.2
+Ns 40
+
+newmtl Pale
+Kd 0.7200 0.8200 0.8800
+Ka 0.1 0.1 0.1
+Ks 0.2 0.2 0.2
+Ns 40
+
+
+newmtl HeaderBlue
+Kd 0.07 0.18 0.30
+Ka 0.1 0.1 0.1
+Ks 0.15 0.15 0.15
+Ns 30
+
+newmtl ContentBlue
+Kd 0.055 0.135 0.235
+Ka 0.1 0.1 0.1
+Ks 0.1 0.1 0.1
+Ns 20
