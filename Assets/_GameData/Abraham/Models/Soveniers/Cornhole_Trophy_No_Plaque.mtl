@@ -1,0 +1,83 @@
+# No textures or decals. All colors are constant shader material colors.
+# Pm/Pr are supplemental PBR hints; Unity OBJ importer may ignore them.
+
+newmtl Mirror_Chrome
+Ka 0.1008 0.1068 0.1188
+Kd 0.8400 0.8900 0.9900
+Ks 0.9800 0.9800 1.0000
+Ns 850.0
+illum 2
+d 1.0
+Pm 1.00
+Pr 0.08
+
+newmtl Gold_Mirror
+Ka 0.1200 0.0828 0.0228
+Kd 1.0000 0.6900 0.1900
+Ks 1.0000 0.9100 0.7400
+Ns 790.0
+illum 2
+d 1.0
+Pm 1.00
+Pr 0.09
+
+newmtl Gold_Brushed
+Ka 0.0960 0.0600 0.0144
+Kd 0.8000 0.5000 0.1200
+Ks 0.9800 0.8200 0.6000
+Ns 400.0
+illum 2
+d 1.0
+Pm 1.00
+Pr 0.21
+
+newmtl Platinum_Satin
+Ka 0.0768 0.0852 0.0996
+Kd 0.6400 0.7100 0.8300
+Ks 0.9000 0.9300 0.9900
+Ns 510.0
+illum 2
+d 1.0
+Pm 1.00
+Pr 0.17
+
+newmtl Black_Titanium
+Ka 0.0054 0.0067 0.0096
+Kd 0.0450 0.0560 0.0800
+Ks 0.6400 0.6700 0.7100
+Ns 440.0
+illum 2
+d 1.0
+Pm 0.88
+Pr 0.18
+
+newmtl Carbon_Graphite
+Ka 0.0089 0.0103 0.0127
+Kd 0.0740 0.0860 0.1060
+Ks 0.6200 0.6600 0.7400
+Ns 290.0
+illum 2
+d 1.0
+Pm 0.65
+Pr 0.25
+
+newmtl Gold_Bag
+Ka 0.1152 0.0792 0.0192
+Kd 0.9600 0.6600 0.1600
+Ks 0.9400 0.8200 0.5700
+Ns 220.0
+illum 2
+d 1.0
+Pm 0.74
+Pr 0.27
+
+newmtl Silver_Bag
+Ka 0.0936 0.1008 0.1104
+Kd 0.7800 0.8400 0.9200
+Ks 0.8400 0.8900 0.9500
+Ns 230.0
+illum 2
+d 1.0
+Pm 0.73
+Pr 0.26
+
