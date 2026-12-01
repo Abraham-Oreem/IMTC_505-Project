@@ -78,7 +78,7 @@ MonoBehaviour:
   length: 0.78
   hitLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 4294967167
   penetration: 0.08
   flightLifeTime: 8
   stuckLifeTime: 30

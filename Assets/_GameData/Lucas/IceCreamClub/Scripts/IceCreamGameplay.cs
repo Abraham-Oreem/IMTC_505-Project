@@ -81,6 +81,7 @@ public class IceCreamGameplay : MonoBehaviour
     private IceCreamInteractionItem scoop;
     private bool scoopLoaded;
     private Color loadedColor;
+    private string loadedFlavor;
     private float nextScoopAllowed;
 
     public void RegisterItem(IceCreamInteractionItem item)
@@ -101,6 +102,37 @@ public class IceCreamGameplay : MonoBehaviour
             case IceCreamInteractionItem.Role.Decoration: addons.Add(item); break;
         }
     }
+
+    /// <summary>An unused cup or cone at its station. Falls back to another of the same kind.</summary>
+    public IceCreamInteractionItem FindFreeContainer(string key)
+    {
+        IceCreamInteractionItem sameKind = null;
+        foreach (IceCreamInteractionItem cup in cups)
+        {
+            if (!IsFree(cup) || cup.dessert == null || cup.dessert.HasScoop) continue;
+            if (cup.itemKey == key) return cup;
+            if (sameKind == null && KindOf(cup.itemKey) == KindOf(key)) sameKind = cup;
+        }
+        return sameKind;
+    }
+
+    /// <summary>An unused fruit or decoration at its station.</summary>
+    public IceCreamInteractionItem FindFreeAddon(string key)
+    {
+        foreach (IceCreamInteractionItem item in addons)
+            if (IsFree(item) && item.itemKey == key) return item;
+        return null;
+    }
+
+    private static bool IsFree(IceCreamInteractionItem item)
+    {
+        if (item == null || item.Consumed || item.Held) return false;
+        IceCreamRestockable restock = item.GetComponent<IceCreamRestockable>();
+        return restock == null || (!restock.IsSpent && !restock.HasBeenPresented);
+    }
+
+    // "PaperCup_172" -> "PaperCup"
+    private static string KindOf(string key) => string.IsNullOrEmpty(key) ? string.Empty : key.Split('_')[0];
 
     public bool DiscardLoadedScoopBall(bool requireHeld = true)
     {
@@ -162,6 +194,7 @@ public class IceCreamGameplay : MonoBehaviour
                 // Scoop cannot pick another flavor while already loaded.
                 scoopLoaded = true;
                 loadedColor = tub.flavorColor;
+                loadedFlavor = tub.itemKey;
                 Transform existing = scoop.transform.Find("IceCream_ScoopBall");
                 if (existing == null)
                 {
@@ -179,7 +212,7 @@ public class IceCreamGameplay : MonoBehaviour
         if (!scoopLoaded) return;
         IceCreamInteractionItem cup = ClosestHeldCup(tip, depositDistance, requireSpace: true);
         if (cup == null) return;
-        cup.dessert.AddScoop(loadedColor);
+        cup.dessert.AddScoop(loadedColor, loadedFlavor);
         Transform ballVisual = scoop.transform.Find("IceCream_ScoopBall");
         if (ballVisual != null) Destroy(ballVisual.gameObject);
         scoopLoaded = false;

@@ -496,7 +496,7 @@ public sealed class CampusMenu : MonoBehaviour
         Text("Controls",rect,"Trigger: point    Grip: select    Menu: close",0,bottom+27,840,50,27,cream);
         confirmBody=Rect("Return confirmation",rect,0,0,900,height).gameObject;
         Text("Confirm title",confirmBody.transform,"Return to Initial Room?",0,160,790,100,48,navy,TextAlignmentOptions.Center,true);
-        confirmMessage=Text("Warning",confirmBody.transform,"Returning ends this campus session.\nClub completion progress will reset.\nAre you sure?",0,0,780,190,36,navy);
+        confirmMessage=Text("Warning",confirmBody.transform,"Your completed clubs and ice cream\ndisplay will be saved.\nAre you sure?",0,0,780,190,36,navy);
         AddRow("Confirm return",confirmBody.transform,-180,"Return to Initial Room","CONFIRM",ReturnRoom,true,true);
         AddRow("Stay",confirmBody.transform,-280,"Stay on campus","BACK",Back,true,false);
         confirmBody.SetActive(false);

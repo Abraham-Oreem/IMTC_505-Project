@@ -7,6 +7,8 @@ using TMPro;
 /// while still holding its cup/cone. It stays on display and a clean cup is restocked.
 /// Put this on the PresentationStand root; no changes to the booth model are required.
 /// </summary>
+// Early, so restored desserts exist before WorldReveal collects the scene's renderers.
+[DefaultExecutionOrder(-50)]
 [DisallowMultipleComponent]
 public class IceCreamPresentationStand : MonoBehaviour
 {
@@ -45,6 +47,50 @@ public class IceCreamPresentationStand : MonoBehaviour
         UpdateCount();
     }
 
+    private void Start() { RestoreDisplay(); }
+
+    // Rebuilds what the player left here before going back to the initial room.
+    private void RestoreDisplay()
+    {
+        if (gameplay == null || slots == null) return;
+        for (int i = 0; i < displayed.Length && i < slots.Length; i++)
+        {
+            DessertRecord record = GameProgress.DisplayedDesserts[i];
+            if (record == null || slots[i] == null || displayed[i] != null) continue;
+            IceCreamInteractionItem cup = gameplay.FindFreeContainer(record.containerKey);
+            if (cup == null)
+            {
+                Debug.LogWarning("[IceCreamStand] No container to rebuild slot " + (i + 1) + " (" + record.containerKey + ").", this);
+                continue;
+            }
+            foreach (DessertStep step in record.steps) Replay(cup.dessert, step);
+            Place(cup, i, true);
+        }
+    }
+
+    private void Replay(IceCreamDessert dessert, DessertStep step)
+    {
+        switch (step.type)
+        {
+            case DessertStepType.Scoop: dessert.AddScoop(step.color, step.key); break;
+            case DessertStepType.Sprinkles: dessert.TrySprinkle(step.key, step.seed); break;
+            case DessertStepType.Addon:
+                IceCreamInteractionItem addon = gameplay.FindFreeAddon(step.key);
+                if (addon != null) dessert.TryAttach(addon);
+                else Debug.LogWarning("[IceCreamStand] Could not find " + step.key + " to rebuild a dessert.", this);
+                break;
+        }
+    }
+
+    private static void SaveSlot(int index, IceCreamInteractionItem cup)
+    {
+        GameProgress.DisplayedDesserts[index] = new DessertRecord
+        {
+            containerKey = cup.itemKey,
+            steps = cup.dessert != null ? new List<DessertStep>(cup.dessert.Steps) : new List<DessertStep>()
+        };
+    }
+
     // A displayed dessert remains a normal grabbable object. Removing it frees its slot.
     public void NotifyPickedUp(IceCreamInteractionItem cup)
     {
@@ -52,6 +98,7 @@ public class IceCreamPresentationStand : MonoBehaviour
         {
             if (displayed[i] != cup) continue;
             displayed[i] = null;
+            GameProgress.DisplayedDesserts[i] = null;
             earliestReplacementTime[cup] = Time.time + replaceDelaySeconds;
             Count = Mathf.Max(0, Count - 1);
             cup.transform.SetParent(gameplay != null ? gameplay.transform : transform.parent, true);
@@ -133,7 +180,7 @@ public class IceCreamPresentationStand : MonoBehaviour
         return dessert.hasSprinkles && dessert.hasFruit && dessert.hasDecoration;
     }
 
-    private void Place(IceCreamInteractionItem cup, int index)
+    private void Place(IceCreamInteractionItem cup, int index, bool restoring = false)
     {
         // Restock BEFORE moving/consuming the original. Restockable preserves the
         // manually adjusted station pose and resets the clone's recipe visuals.
@@ -176,9 +223,11 @@ public class IceCreamPresentationStand : MonoBehaviour
             root.position += Vector3.up * (slot.position.y - bottom + 0.005f);
 
         displayed[index] = cup;
-        if (gameplay != null) gameplay.PlayPickupSound();
+        SaveSlot(index, cup);
         Count++;
         UpdateCount();
+        if (restoring) return; // no sound or tutorial progress for a rebuilt dessert
+        if (gameplay != null) gameplay.PlayPickupSound();
         IceCreamTutorial tutorial = gameplay.GetComponent<IceCreamTutorial>();
         if (tutorial != null) tutorial.NotifyPresented();
         if (logPlacements) Debug.Log("[IceCreamStand] Dessert placed in slot " + (index + 1) + "/3", this);

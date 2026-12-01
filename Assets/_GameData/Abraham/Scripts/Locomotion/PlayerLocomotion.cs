@@ -25,6 +25,10 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
     [SerializeField] private int arcSegments = 30;
     [SerializeField] private float segmentTime = 0.05f;
     [SerializeField] private LayerMask teleportLayers = ~0;
+    [Tooltip("Solid things the arc cannot pass through or land on. Nothing = no blocking.")]
+    [SerializeField] private LayerMask obstacleLayers = 0;
+    [Tooltip("Free space needed around the landing point.")]
+    [SerializeField] private float landingClearance = 0.2f;
     [SerializeField] private float maxSlopeAngle = 30f;
     [SerializeField] private Color validColor = Color.green;
     [SerializeField] private Color invalidColor = Color.red;
@@ -119,6 +123,18 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         CancelCurrentAction();
         canTeleport = false;
         canTurn = false;
+    }
+
+    public void ShowVignette()
+    {
+        if (vignetteController != null)
+            vignetteController.BeginTunnelingVignette(this);
+    }
+
+    public void HideVignette()
+    {
+        if (vignetteController != null)
+            vignetteController.EndTunnelingVignette(this);
     }
 
     private void CancelCurrentAction()
@@ -230,6 +246,16 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         transform.position = target - headOffset;
     }
 
+    private bool HasLandingSpace(Vector3 point)
+    {
+        if (obstacleLayers == 0) return true;
+
+        // Starts above ankle height so kerbs and floor plates do not count as obstacles.
+        return !Physics.CheckCapsule(point + Vector3.up * (0.35f + landingClearance),
+                                     point + Vector3.up * 1.6f,
+                                     landingClearance, obstacleLayers, QueryTriggerInteraction.Ignore);
+    }
+
     private void UpdateArc()
     {
         Vector3 position = rightController.position;
@@ -242,20 +268,28 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         Vector3 hitPoint = Vector3.zero;
         Vector3 hitNormal = Vector3.up;
 
-        for (int i = 0; i < arcSegments; i++)
+        // Pushing the hand through a wall must not let the arc start on the other side.
+        bool handBlocked = obstacleLayers != 0 &&
+                           Physics.Linecast(head.position, position,
+                                            obstacleLayers, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < arcSegments && !handBlocked; i++)
         {
             Vector3 nextPosition = position + velocity * segmentTime;
             velocity += Physics.gravity * segmentTime;
 
             if (Physics.Linecast(position, nextPosition, out RaycastHit hit,
-                                 teleportLayers, QueryTriggerInteraction.Ignore))
+                                 teleportLayers | obstacleLayers, QueryTriggerInteraction.Ignore))
             {
                 arcPoints[pointCount++] = hit.point;
                 hitSomething = true;
                 hitPoint = hit.point;
                 hitNormal = hit.normal;
 
-                if (Vector3.Angle(hit.normal, Vector3.up) <= maxSlopeAngle)
+                bool hitObstacle = (obstacleLayers & (1 << hit.collider.gameObject.layer)) != 0;
+
+                if (!hitObstacle && Vector3.Angle(hit.normal, Vector3.up) <= maxSlopeAngle &&
+                    HasLandingSpace(hit.point))
                 {
                     hasValidTarget = true;
                     teleportTarget = hit.point;

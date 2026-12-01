@@ -17,39 +17,39 @@ MonoBehaviour:
   title: Table Tennis Club
   instructions:
   - title: Welcome to the Table Tennis Club!
-    photo: {fileID: 3644295785975174505, guid: c5efaa0412c9eea4990d8a1d79ec3edc, type: 3}
+    photo: {fileID: 21300000, guid: 95aaf38ce9fd4bc4d851571645e60634, type: 3}
     instructionText: 'Table tennis (ping pong) is a fast rally game: keep the ball bouncing back over the net to your opponent.
 
 
       Press B to accept the challenge.'
   - title: Your Challenge
-    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    photo: {fileID: 21300000, guid: 6db258750c5db01448be011161b15107, type: 3}
     instructionText: 'Press A and our AI opponent will toss the ball up and serve to you. Hit the ball back to its side of the table 5 times to complete the club.
 
 
       While you play you are locked to your end of the table - you can still turn, but not teleport.'
   - title: Your Paddle
-    photo: {fileID: 3644295785975174505, guid: c5efaa0412c9eea4990d8a1d79ec3edc, type: 3}
+    photo: {fileID: 21300000, guid: e8e96cf361331874abefa09db7866e6d, type: 3}
     instructionText: 'A paddle is placed in your right hand when the game starts. Hold the Grip to keep it - let go of the Grip to drop it.
 
 
       To pick up a paddle or the ball yourself: hold the Trigger, point at it, then squeeze and hold the Grip.'
   - title: Hitting the Ball
-    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    photo: {fileID: 21300000, guid: fdf93d812a6eda3499070ad1107abb9a, type: 3}
     instructionText: Swing the paddle through the ball to hit it. Gentle, forward swings keep it on the table - swing too hard and it will fly off!
   - title: Turning & Missed Balls
-    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    photo: {fileID: 21300000, guid: ed1dc7385e9ace14cb8cdd1ea02e203f, type: 3}
     instructionText: 'Push the right thumbstick left or right to snap turn.
 
 
       If the ball hits the net, falls to the ground or stops moving, it counts as a miss and the ball goes back to your opponent. Press A for the next serve.'
   - title: Ready?
-    photo: {fileID: 764969439, guid: 874f6c4109241774f889a8605a629d94, type: 3}
+    photo: {fileID: 21300000, guid: 788f5aff400c6f7489106ab4a48e4b1c, type: 3}
     instructionText: 'Your returns, misses and rally streak will show on this panel as you play.
 
 
       Press B to start, then press A whenever you''re ready for a serve!'
   completionText:
     title: Challenge Complete!
-    photo: {fileID: 21300000, guid: db3e7b7c8db355e499429545071a0321, type: 3}
+    photo: {fileID: 21300000, guid: a2a45dba4190946438cf98647adb3c37, type: 3}
     instructionText: Nice rallying - you've completed the Table Tennis Club!

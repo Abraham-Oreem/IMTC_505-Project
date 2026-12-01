@@ -1949,9 +1949,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Returning ends this campus session.
+  m_text: 'Your completed clubs and ice cream
 
-    Club completion progress will reset.
+    display will be saved.
 
     Are you sure?'
   m_isRightToLeft: 0

@@ -15,6 +15,9 @@ public class BookPortalTransition : MonoBehaviour
     [SerializeField] private string sceneName = "CoutyardMain";
     [SerializeField] private float destinationRigYaw = 84.1f;
 
+    [Header("Player Return")]
+    [SerializeField] private float returnDuration = 1.6f;
+
     [Header("Book Rise")]
     [SerializeField] private float riseHeight = 0.35f;
     [SerializeField] private float riseDuration = 1.6f;
@@ -52,6 +55,9 @@ public class BookPortalTransition : MonoBehaviour
     private static readonly int RimStrengthId = Shader.PropertyToID("_RimStrength");
 
     private float baseRimStrength;
+    private float departureYaw;
+    private Vector3 initialRigPosition;
+    private float initialRigYaw;
 
     private Material portalInstance;
     private Material glowInstance;
@@ -63,6 +69,13 @@ public class BookPortalTransition : MonoBehaviour
     private Vector3 bookRisenPosition;
     private Quaternion bookRisenRotation;
     private float bobTime;
+
+    private void Awake()
+    {
+        if (rig == null) return;
+        initialRigPosition = rig.position;
+        initialRigYaw = rig.eulerAngles.y;
+    }
 
     public bool Begin()
     {
@@ -86,9 +99,12 @@ public class BookPortalTransition : MonoBehaviour
         effectAnchor.position = bookCenter;
         SpawnEffects(riseEffects, effectAnchor);
 
+        Coroutine playerReturn = StartCoroutine(ReturnPlayer());
         yield return RiseBook();
+        yield return playerReturn;
 
         Vector3 center = BookCenter();
+        departureYaw = SpawnFacing.HeadYaw(head);
         CreatePortal(center);
         SpawnEffects(portalOpenEffects, null, center);
         PulseHands(openHapticStrength, 0.12f, 2);
@@ -163,13 +179,44 @@ public class BookPortalTransition : MonoBehaviour
         load.allowSceneActivation = true;
     }
 
+    private IEnumerator ReturnPlayer()
+    {
+        if (rig == null) yield break;
+
+        Vector3 startRig = rig.position;
+        Quaternion startRotation = rig.rotation;
+        Vector3 startHead = head.position;
+        startHead.y = startRig.y;
+        Vector3 rigOffset = startRig - startHead;
+        float turn = Mathf.DeltaAngle(SpawnFacing.HeadYaw(head), initialRigYaw);
+
+        PlayerLocomotion player = GameManager.Instance != null ? GameManager.Instance.player : null;
+        if (player != null) player.ShowVignette();
+
+        float timer = 0f;
+        while (timer < returnDuration)
+        {
+            timer += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, timer / returnDuration);
+
+            Quaternion turned = Quaternion.AngleAxis(turn * t, Vector3.up);
+            Vector3 pivot = Vector3.Lerp(startHead, initialRigPosition, t);
+            rig.SetPositionAndRotation(pivot + turned * rigOffset, turned * startRotation);
+
+            yield return null;
+        }
+
+        if (player != null) player.HideVignette();
+    }
+
     private IEnumerator RiseBook()
     {
         bookRestPosition = book.position;
         bookRestRotation = book.rotation;
         bookRisenPosition = bookRestPosition + Vector3.up * riseHeight;
 
-        Vector3 toHead = head.position - bookRisenPosition;
+        Vector3 viewer = rig != null ? initialRigPosition : head.position;
+        Vector3 toHead = viewer - bookRisenPosition;
         toHead.y = 0f;
 
         Vector3 axis = toHead.sqrMagnitude > 0.0001f
@@ -296,8 +343,7 @@ public class BookPortalTransition : MonoBehaviour
     {
         if (portalInstance == null) return;
 
-        float rigYaw = rig != null ? rig.eulerAngles.y : 0f;
-        Quaternion rotation = Quaternion.Euler(0f, destinationRigYaw - rigYaw, 0f);
+        Quaternion rotation = Quaternion.Euler(0f, destinationRigYaw - departureYaw, 0f);
         portalInstance.SetMatrix(SkyRotationId, Matrix4x4.Rotate(rotation));
     }
 

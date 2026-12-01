@@ -17,13 +17,13 @@ MonoBehaviour:
   title: Archery Club
   instructions:
   - title: Welcome to the Archery Club!
-    photo: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
+    photo: {fileID: 21300000, guid: 7e7eddbdc6174e949a1601f4db04b279, type: 3}
     instructionText: 'Archery is a sport of focus and precision: draw the bow, take aim and release the arrow at the target.
 
 
       Press B to accept the challenge.'
   - title: Your Challenge
-    photo: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
+    photo: {fileID: 21300000, guid: 7fcfe2f83d215d243a2965ca9f1d3736, type: 3}
     instructionText: 'Score 15 points on the target to complete the club.
 
 
@@ -32,24 +32,24 @@ MonoBehaviour:
 
       While you play you are locked to the shooting spot - you can still turn, but not teleport.'
   - title: Hold the Bow
-    photo: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
+    photo: {fileID: 21300000, guid: 1850935da1409f14cb3e110a58515d76, type: 3}
     instructionText: 'The bow is placed in your left hand when you start. Hold the Grip to keep it - let go of the Grip to drop it.
 
 
       To pick it up yourself, hold the Trigger to point at the bow, then squeeze and hold the Grip.'
   - title: Draw & Shoot
-    photo: {fileID: 21300000, guid: ec5b173b7e81fc442bf30d2306c6a9e9, type: 3}
+    photo: {fileID: 21300000, guid: d8f33afc98507214ea363a437770d530, type: 3}
     instructionText: 'Bring your other hand to the string, squeeze and hold the Grip, and pull back toward your face.
 
 
       Aim along the arrow and let go of the Grip to shoot. The further you pull, the faster and straighter it flies. Grab the string again to load the next arrow.'
   - title: Ready?
-    photo: {fileID: 764969439, guid: 874f6c4109241774f889a8605a629d94, type: 3}
+    photo: {fileID: 21300000, guid: 6c90c83eb3f1b8e478761e0243e643eb, type: 3}
     instructionText: 'The target is on your right - snap turn with the right thumbstick to face it. Your score will show on this panel as you play.
 
 
       Score 15 points to win! Press B to start.'
   completionText:
     title: Challenge Complete!
-    photo: {fileID: 21300000, guid: db3e7b7c8db355e499429545071a0321, type: 3}
+    photo: {fileID: 21300000, guid: c572ba069d1daa44196cb9ad8cd53eee, type: 3}
     instructionText: Great shooting - you've completed the Archery Club!

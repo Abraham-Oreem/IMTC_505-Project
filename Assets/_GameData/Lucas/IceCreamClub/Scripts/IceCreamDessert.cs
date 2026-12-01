@@ -14,6 +14,9 @@ public class IceCreamDessert : MonoBehaviour
     private Transform visuals;
     private Vector3 rimLocal;
     private readonly List<Color> scoopColors = new List<Color>();
+    // Everything done to this dessert, in order, so the display stand can rebuild it.
+    private readonly List<DessertStep> steps = new List<DessertStep>();
+    public IReadOnlyList<DessertStep> Steps => steps;
 
     [Header("Scoop sizes in meters, largest first")]
     [Range(0.09f, 0.20f)] public float firstScoopDiameter = 0.142f;
@@ -38,6 +41,7 @@ public class IceCreamDessert : MonoBehaviour
         hasFruit = false;
         hasDecoration = false;
         scoopColors.Clear();
+        steps.Clear();
         if (visuals != null)
         {
             visuals.gameObject.SetActive(false);
@@ -45,10 +49,11 @@ public class IceCreamDessert : MonoBehaviour
             Destroy(visuals.gameObject);
             visuals = null;
         }
-        // New clones may have a recipe root but no runtime reference to it.
-        Transform old = transform.Find("IceCream_RecipeVisuals");
-        if (old != null)
+        // New clones may have a recipe root but no runtime reference to it. A clone of a cup
+        // restocked this same frame also copies its still-pending "_Disposed" root.
+        foreach (Transform old in transform)
         {
+            if (!old.name.StartsWith("IceCream_RecipeVisuals")) continue;
             old.gameObject.SetActive(false);
             old.name = "IceCream_RecipeVisuals_Disposed";
             Destroy(old.gameObject);
@@ -94,7 +99,7 @@ public class IceCreamDessert : MonoBehaviour
         return BallCenterLocal(scoops - 1) + Vector3.up * (DiameterForIndex(scoops - 1) * 0.5f);
     }
 
-    public void AddScoop(Color color)
+    public void AddScoop(Color color, string flavorKey = null)
     {
         if (!CanAcceptScoop) return;
         if (visuals == null) Initialize(GetComponent<IceCreamInteractionItem>().interactionPoint);
@@ -103,15 +108,18 @@ public class IceCreamDessert : MonoBehaviour
             BallCenterLocal(scoops), diameter, color);
         ball.transform.localRotation = Quaternion.identity;
         scoopColors.Add(color);
+        steps.Add(new DessertStep { type = DessertStepType.Scoop, key = flavorKey, color = color });
         scoops++;
     }
 
-    public bool TrySprinkle(string key)
+    public bool TrySprinkle(string key, int? savedSeed = null)
     {
         if (!HasScoop || hasSprinkles) return false;
         if (visuals == null) return false;
-        IceCreamVisualFactory.AddSprinkles(visuals, BallCenterLocal(scoops - 1), key, GetEntityId().GetHashCode(), DiameterForIndex(scoops - 1) * 0.5f);
+        int seed = savedSeed ?? GetEntityId().GetHashCode();
+        IceCreamVisualFactory.AddSprinkles(visuals, BallCenterLocal(scoops - 1), key, seed, DiameterForIndex(scoops - 1) * 0.5f);
         hasSprinkles = true;
+        steps.Add(new DessertStep { type = DessertStepType.Sprinkles, key = key, seed = seed });
         return true;
     }
 
@@ -160,6 +168,7 @@ public class IceCreamDessert : MonoBehaviour
         }
         if (fruit) hasFruit = true;
         else hasDecoration = true;
+        steps.Add(new DessertStep { type = DessertStepType.Addon, key = item.itemKey });
         return true;
     }
 }

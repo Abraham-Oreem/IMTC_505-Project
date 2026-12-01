@@ -17,39 +17,39 @@ MonoBehaviour:
   title: Cornhole Club
   instructions:
   - title: Welcome to the Cornhole Club!
-    photo: {fileID: 577190792, guid: c5efaa0412c9eea4990d8a1d79ec3edc, type: 3}
+    photo: {fileID: 21300000, guid: 3fce3a8da06670147a9725e464b5e7a9, type: 3}
     instructionText: 'Cornhole is a classic lawn game: toss bean bags onto a slanted board and try to sink them through the hole.
 
 
       Press B to accept the challenge.'
   - title: Your Challenge
-    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    photo: {fileID: 21300000, guid: 1b47c4223bd9a5b4a8790bfd0447dfb9, type: 3}
     instructionText: 'Land 4 bean bags through the hole to complete the club.
 
 
       While you play you are locked to the throwing spot - you can still turn, but not teleport.'
   - title: Pick Up a Bean Bag
-    photo: {fileID: 577190792, guid: c5efaa0412c9eea4990d8a1d79ec3edc, type: 3}
+    photo: {fileID: 21300000, guid: ac6b97eb2e113c84587c1aba135ec865, type: 3}
     instructionText: 'Hold the Trigger to point a ray at a bean bag on the table, then squeeze and hold the Grip to pull it into your hand.
 
 
       Keep holding the Grip to carry it.'
   - title: Throw
-    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    photo: {fileID: 21300000, guid: 971b0c0ef4d8a2342afdc2ba86fc6b81, type: 3}
     instructionText: Swing your arm toward the board and let go of the Grip mid-swing to throw. The faster you swing, the further it flies - an underhand toss works best!
   - title: Turning & Missed Throws
-    photo: {fileID: 21300000, guid: 17d565bb4a7744b41b7e4dc7e3a09e35, type: 3}
+    photo: {fileID: 21300000, guid: ec17f0f11697d77488bb7f5756fac111, type: 3}
     instructionText: 'Push the right thumbstick left or right to snap turn.
 
 
       Bags that land on the floor (or get stuck on the board) return to the table automatically.'
   - title: Ready?
-    photo: {fileID: 764969439, guid: 874f6c4109241774f889a8605a629d94, type: 3}
+    photo: {fileID: 21300000, guid: 8af5fd2363c1ff14ca8d0091040320d3, type: 3}
     instructionText: 'Your score will show on this panel as you play. Sink 4 bags to win!
 
 
       Press B to start.'
   completionText:
     title: Challenge Complete!
-    photo: {fileID: 21300000, guid: db3e7b7c8db355e499429545071a0321, type: 3}
+    photo: {fileID: 21300000, guid: 8b1e4fe4ecd1bf34c9204a80e0b617df, type: 3}
     instructionText: Great tossing - you've completed the Cornhole Club!
