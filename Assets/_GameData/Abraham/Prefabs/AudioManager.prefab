@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &700483699168041133
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3476601253859204627}
+  - component: {fileID: 7273573112887925174}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3476601253859204627
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700483699168041133}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7273573112887925174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700483699168041133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47af2666dd4a3624fa01731613203db4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  sounds:
+  - id: 0
+    clip: {fileID: 8300000, guid: 6b7c8f7377c482f488d1ef3e1c6b52ff, type: 3}
+    volume: 0.15
+    pitch: 1
+    pitchVariation: 0
+  - id: 1
+    clip: {fileID: 8300000, guid: a21469702c4bfe44a88631c58bc3a9b0, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariation: 0
+  - id: 2
+    clip: {fileID: 8300000, guid: 9d50278b9318467419a87fa4ae1a6438, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariation: 0
+  - id: 3
+    clip: {fileID: 8300000, guid: 1a8489fe384d9b94cad2653a7acaaac4, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariation: 0
+  - id: 4
+    clip: {fileID: 8300000, guid: 0cc17320b07997a4eb55926dac678429, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariation: 0
+  - id: 5
+    clip: {fileID: 8300000, guid: 25b06e804ecadf048b28fc98b87b0824, type: 3}
+    volume: 0.4
+    pitch: 1.3
+    pitchVariation: 0.06
+  - id: 6
+    clip: {fileID: 8300000, guid: 25b06e804ecadf048b28fc98b87b0824, type: 3}
+    volume: 0.3
+    pitch: 0.85
+    pitchVariation: 0.06
+  - id: 7
+    clip: {fileID: 8300000, guid: 25b06e804ecadf048b28fc98b87b0824, type: 3}
+    volume: 0.3
+    pitch: 0.5
+    pitchVariation: 0.05
+  - id: 9
+    clip: {fileID: 8300000, guid: 1cc414d53358eac4fa546d22c9326eb6, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariation: 0
+  - id: 10
+    clip: {fileID: 8300000, guid: c78e80102cb03ec4d9aea522e04f8180, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariation: 0
+  - id: 11
+    clip: {fileID: 8300000, guid: 920f34400772a7d4a8e514143abda89e, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariation: 0
+  - id: 12
+    clip: {fileID: 8300000, guid: 00856185453587c439ee5d594cb0f37d, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariation: 0
+  - id: 13
+    clip: {fileID: 8300000, guid: 16fba6d30ed741d4a9fdd6e79ee2f3ac, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariation: 0
+  - id: 14
+    clip: {fileID: 8300000, guid: 6849e9cd72d41214980b0a42a4c8dcee, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariation: 0
+  - id: 15
+    clip: {fileID: 8300000, guid: 562d08827512f914c9c34f2c4f6d08f6, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariation: 0
+  - id: 16
+    clip: {fileID: 8300000, guid: 8d931ad479209df43a7edee715cd6b82, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariation: 0.06
+  - id: 17
+    clip: {fileID: 8300000, guid: e0796b819d57530419210d3644c12a5f, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariation: 0.08
+  - id: 18
+    clip: {fileID: 8300000, guid: 32c3e2fda770ce24aa642057e9b43197, type: 3}
+    volume: 0.25
+    pitch: 1
+    pitchVariation: 0
+  - id: 19
+    clip: {fileID: 8300000, guid: ec6bee0add7192a4f8a63e99f6a742f3, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariation: 0.03
+  - id: 20
+    clip: {fileID: 8300000, guid: d10206e848652e847a5e2d145a415c5a, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariation: 0.05
+  - id: 21
+    clip: {fileID: 8300000, guid: f783a570cab01eb4cae867728b911a13, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariation: 0.05
+  - id: 22
+    clip: {fileID: 8300000, guid: e0796b819d57530419210d3644c12a5f, type: 3}
+    volume: 0.35
+    pitch: 1.25
+    pitchVariation: 0.06
+  - id: 23
+    clip: {fileID: 8300000, guid: 8fb2d8c9eda8dd14c9e6ad10886e1b40, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariation: 0
+  clubMusic:
+  - club: 0
+    clip: {fileID: 8300000, guid: 1c85cbeb29acd764690abe2d34520855, type: 3}
+    volume: 0.25
+  - club: 1
+    clip: {fileID: 8300000, guid: efe55c19b3e67524face154b167072f5, type: 3}
+    volume: 0.25
+  - club: 3
+    clip: {fileID: 0}
+    volume: 0.3
+  - club: 4
+    clip: {fileID: 8300000, guid: cd982a58fe639e44eb9b081a5a61c42d, type: 3}
+    volume: 0.25
+  fadeTime: 1

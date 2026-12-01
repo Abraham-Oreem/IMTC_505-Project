@@ -22,6 +22,9 @@ public class PaddleHitter : MonoBehaviour
     [SerializeField] private float faceLockDistance = 0.35f;
     [SerializeField] private float ballRadius = 0.02f;
 
+    [Header("Sound")]
+    [SerializeField, Range(0f, 1f)] private float minHitVolume = 0.4f;
+
     private GrabbableObject paddle;
     private BoxCollider box;
     private Vector3 baseCenter;
@@ -131,6 +134,12 @@ public class PaddleHitter : MonoBehaviour
         hitBall.angularVelocity = Vector3.zero;
 
         lastHitTime = Time.time;
+        if (AudioManager.Instance != null)
+        {
+            float loudness = Mathf.Clamp01(hitBall.linearVelocity.magnitude / maxBallSpeed);
+            AudioManager.Instance.PlayOneShot(SoundID.PlayerPaddleHit, Mathf.Lerp(minHitVolume, 1f, loudness));
+        }
+
         if (paddle != null && paddle.Holder != null)
         {
             float hitStrength = Mathf.Clamp01(hitBall.linearVelocity.magnitude / maxBallSpeed);

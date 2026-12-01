@@ -29,6 +29,9 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
     private Highlighter highlighter;
     private int hoverCount;
 
+    public event System.Action Grabbed;
+    public event System.Action<Vector3> Released;
+
     public bool IsHeld => holder != null;
     public HandInteractor Holder => holder;
     protected Rigidbody rb;
@@ -93,6 +96,7 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
         grabStartPosition = transform.position;
         grabStartRotation = transform.rotation;
         grabTimer = 0f;
+        Grabbed?.Invoke();
     }
 
     public virtual void OnRelease(Vector3 velocity)
@@ -108,6 +112,7 @@ public class GrabbableObject : MonoBehaviour, IGrabbable
         rb.isKinematic = false;
         rb.detectCollisions = true;
         rb.linearVelocity = velocity;
+        Released?.Invoke(velocity);
     }
 
 

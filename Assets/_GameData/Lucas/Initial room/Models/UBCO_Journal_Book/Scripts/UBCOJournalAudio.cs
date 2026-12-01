@@ -49,10 +49,6 @@ public sealed class UBCOJournalAudio : MonoBehaviour
             _music.clip = roomBackground;
             _music.Play();
         }
-        else
-        {
-            Debug.LogWarning("[UBCO Journal Audio] Assign initialroombackground.mp3 in Inspector.", this);
-        }
     }
 
     private void LateUpdate()

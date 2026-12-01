@@ -8,8 +8,6 @@ public class ArcheryTarget : MonoBehaviour
     [SerializeField] private int[] ringPoints = { 5, 5, 4, 4, 3, 3, 2, 2, 1, 1 };
 
     [Header("Feedback")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip hitClip;
     [SerializeField] private ParticleSystem bullseyeParticle;
 
     public event Action<int, Vector3> Hit;
@@ -32,13 +30,15 @@ public class ArcheryTarget : MonoBehaviour
     {
         int points = GetPoints(worldPoint);
 
-        if (audioSource != null && hitClip != null)
+        bool bullseye = points > 0 && points == MaxPoints;
+
+        if (AudioManager.Instance != null)
         {
-            audioSource.pitch = 1f + UnityEngine.Random.Range(-0.05f, 0.05f);
-            audioSource.PlayOneShot(hitClip);
+            AudioManager.Instance.PlayOneShot(SoundID.ArrowHit);
+            if (bullseye) AudioManager.Instance.PlayOneShot(SoundID.Bullseye);
         }
 
-        if (bullseyeParticle != null && points > 0 && points == MaxPoints)
+        if (bullseyeParticle != null && bullseye)
         {
             bullseyeParticle.transform.position = worldPoint;
             bullseyeParticle.Play();

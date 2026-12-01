@@ -18,6 +18,7 @@ public class BeanBagRespawn : MonoBehaviour
     [SerializeField] private float idleRespawnTime = 4f;
 
     public event Action<BeanBagRespawn> Respawned;
+    public event Action<BeanBagRespawn> HitFloor;
 
     private Rigidbody rb;
     private GrabbableObject grabbable;
@@ -41,6 +42,7 @@ public class BeanBagRespawn : MonoBehaviour
         if ((floorLayers.value & (1 << collision.gameObject.layer)) == 0) return;
 
         pending = StartCoroutine(RespawnAfterDelay());
+        HitFloor?.Invoke(this);
     }
 
     private void Update()

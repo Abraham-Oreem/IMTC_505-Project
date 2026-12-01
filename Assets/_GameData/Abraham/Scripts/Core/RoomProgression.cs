@@ -14,6 +14,7 @@ public class RoomProgression : MonoBehaviour
     [SerializeField] private GameObject groupsRoot;
     [SerializeField] private GameObject firstVisitObjects;
     [SerializeField] private ClubGroup[] clubGroups;
+    [SerializeField] private int clubsForHappyMusic = 3;
 
     private void Awake()
     {
@@ -30,5 +31,13 @@ public class RoomProgression : MonoBehaviour
             groupsRoot.SetActive(true);
 
         GameProgress.RoomVisited = true;
+    }
+
+    private void Start()
+    {
+        if (AudioManager.Instance == null) return;
+
+        bool happy = GameProgress.CompletedCount >= clubsForHappyMusic;
+        AudioManager.Instance.PlayMusic(happy ? SoundID.RoomHappy : SoundID.RoomSad);
     }
 }

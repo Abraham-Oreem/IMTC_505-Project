@@ -3,6 +3,9 @@ using UnityEngine;
 public class TableTennisNet : MonoBehaviour
 {
     [SerializeField] private float dropPush = 0.3f;
+    [SerializeField] private float soundCooldown = 0.2f;
+
+    private float lastSoundTime = -1f;
 
     public event System.Action BallHitNet;
 
@@ -12,6 +15,12 @@ public class TableTennisNet : MonoBehaviour
 
         Rigidbody ball = collision.rigidbody;
         if (ball == null) return;
+
+        if (AudioManager.Instance != null && Time.time - lastSoundTime >= soundCooldown)
+        {
+            lastSoundTime = Time.time;
+            AudioManager.Instance.PlayOneShot(SoundID.BallHitNet);
+        }
 
         Vector3 side = transform.forward;
         if (Vector3.Dot(ball.position - transform.position, side) < 0f)

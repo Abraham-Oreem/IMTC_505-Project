@@ -14,6 +14,7 @@ public class CornholeClub : ClubBase
     [SerializeField] private List<BeanBagRespawn> beanBags = new List<BeanBagRespawn>();
 
     private int score;
+    private bool resettingBags;
 
     private readonly HashSet<GameObject> scoredThisThrow = new HashSet<GameObject>();
 
@@ -25,7 +26,11 @@ public class CornholeClub : ClubBase
             holeTrigger.Played += OnHolePlayed;
 
         foreach (BeanBagRespawn bag in beanBags)
-            if (bag != null) bag.Respawned += OnBagRespawned;
+        {
+            if (bag == null) continue;
+            bag.Respawned += OnBagRespawned;
+            bag.HitFloor += OnBagHitFloor;
+        }
     }
 
     protected override void OnDestroy()
@@ -36,7 +41,11 @@ public class CornholeClub : ClubBase
             holeTrigger.Played -= OnHolePlayed;
 
         foreach (BeanBagRespawn bag in beanBags)
-            if (bag != null) bag.Respawned -= OnBagRespawned;
+        {
+            if (bag == null) continue;
+            bag.Respawned -= OnBagRespawned;
+            bag.HitFloor -= OnBagHitFloor;
+        }
     }
 
     protected override void OnActivityAccepted()
@@ -49,11 +58,15 @@ public class CornholeClub : ClubBase
         score = 0;
         scoredThisThrow.Clear();
 
+        resettingBags = true;
         foreach (BeanBagRespawn bag in beanBags)
             if (bag != null) bag.Respawn();
+        resettingBags = false;
 
         ShowScorePanel();
     }
+
+    protected override bool MusicStartsWithChallenge => true;
 
     protected override bool CheckCompletion() => score >= bagsToWin;
 
@@ -97,6 +110,18 @@ public class CornholeClub : ClubBase
     private void OnBagRespawned(BeanBagRespawn bag)
     {
         scoredThisThrow.Remove(bag.gameObject);
+
+        if (!resettingBags && PlayerInZone && AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.ItemReturn);
+    }
+
+    private void OnBagHitFloor(BeanBagRespawn bag)
+    {
+        if (state != ClubState.Active || !PlayerInZone) return;
+        if (scoredThisThrow.Contains(bag.gameObject)) return;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.Miss);
     }
 
     private void ShowScorePanel()

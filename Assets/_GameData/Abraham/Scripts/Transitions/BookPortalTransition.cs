@@ -98,6 +98,8 @@ public class BookPortalTransition : MonoBehaviour
         effectAnchor = new GameObject("BookPortal_EffectAnchor").transform;
         effectAnchor.position = bookCenter;
         SpawnEffects(riseEffects, effectAnchor);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.BookPortal);
 
         Coroutine playerReturn = StartCoroutine(ReturnPlayer());
         yield return RiseBook();

@@ -25,11 +25,6 @@ public class ArcheryBow : GrabbableObject
     [SerializeField] private float maxSpeed = 34f;
     [SerializeField] private float reloadTime = 0.5f;
 
-    [Header("Audio")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip drawClip;
-    [SerializeField] private AudioClip shootClip;
-
     public event Action<ArcheryArrow> ArrowShot;
 
     public bool IsDrawing => drawing;
@@ -91,6 +86,12 @@ public class ArcheryBow : GrabbableObject
     private void OnLeftGripPressed() => TryStartDraw(leftHand);
     private void OnLeftGripReleased() => TryLoose(leftHand);
 
+    public override void OnGrab(HandInteractor hand)
+    {
+        base.OnGrab(hand);
+        PlaySound(SoundID.Grab);
+    }
+
     public override void OnRelease(Vector3 velocity)
     {
         CancelDraw();
@@ -110,7 +111,7 @@ public class ArcheryBow : GrabbableObject
         lastHapticDraw = 0f;
 
         hand.SendHaptic(0.3f, 0.05f);
-        PlayClip(drawClip);
+        PlaySound(SoundID.BowDraw);
     }
 
     private void TryLoose(HandInteractor hand)
@@ -125,6 +126,9 @@ public class ArcheryBow : GrabbableObject
 
     private void CancelDraw()
     {
+        if (drawing && AudioManager.Instance != null)
+            AudioManager.Instance.StopSound(SoundID.BowDraw);
+
         drawing = false;
         draw = 0f;
         stringHand = null;
@@ -224,15 +228,16 @@ public class ArcheryBow : GrabbableObject
 
         if (stringHand != null) stringHand.SendHaptic(0.8f, 0.08f);
         if (Holder != null) Holder.SendHaptic(0.6f, 0.06f);
-        PlayClip(shootClip);
+        PlaySound(SoundID.BowRelease);
+        PlaySound(SoundID.ArrowFlight);
 
         ArrowShot?.Invoke(arrow);
     }
 
-    private void PlayClip(AudioClip clip)
+    private static void PlaySound(SoundID id)
     {
-        if (audioSource != null && clip != null)
-            audioSource.PlayOneShot(clip);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(id);
     }
 
     public void ReturnToRack()

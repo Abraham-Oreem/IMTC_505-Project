@@ -19,6 +19,9 @@ public class TableTennisPaddle : GrabbableObject
     {
         base.OnGrab(hand);
 
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.Grab);
+
         rb.detectCollisions = true;    
         grabCollider.enabled = false;  
     }

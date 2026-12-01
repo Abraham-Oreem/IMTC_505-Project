@@ -92,6 +92,8 @@ public class TableTennisClub : ClubBase
         ResetBallForServe();
     }
 
+    protected override bool MusicStartsWithChallenge => true;
+
     protected override bool CheckCompletion() => returns >= returnsToWin;
 
     protected override void Complete()
@@ -184,6 +186,8 @@ public class TableTennisClub : ClubBase
         if (ballGrab != null && ballGrab.IsHeld) return;
 
         awaitingServe = false;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.ServePress);
         ai.TossAndServe(ball, servePoint.position);
         HandInteractor hand = PaddleHolder();
         if (hand != null) hand.SendHaptic(serveHapticStrength, 0.04f);
@@ -271,6 +275,8 @@ public class TableTennisClub : ClubBase
     private void RegisterMiss()
     {
         misses++;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.Miss);
         rally = 0;
         HandInteractor hand = PaddleHolder();
         if (hand != null) hand.SendHaptic(missHapticStrength, 0.18f);

@@ -59,6 +59,7 @@ public class TableTennisAI : MonoBehaviour
         ball.linearVelocity = GetLaunchVelocity(ball.position, target, speed, 9.8f);
         ball.angularVelocity = Vector3.zero;
 
+        PlayHitSound();
         BallReturned?.Invoke();
     }
 
@@ -73,6 +74,13 @@ public class TableTennisAI : MonoBehaviour
 
         ball.linearVelocity = GetLaunchVelocity(from, GetRandomTargetPoint(), minShotSpeed, 9.8f);
         lastReturnTime = Time.time;
+        PlayHitSound();
+    }
+
+    private static void PlayHitSound()
+    {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.OpponentPaddleHit);
     }
 
     public void TossAndServe(Rigidbody ball, Vector3 from)

@@ -30,6 +30,12 @@ public class WorldReveal : MonoBehaviour
 
     void Start()
     {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMusic(SoundID.CourtyardAmbience);
+            AudioManager.Instance.PlayOneShot(SoundID.WorldReveal);
+        }
+
         if (!hideNonShaderObjects || skipReveal) return;
 
         foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include))

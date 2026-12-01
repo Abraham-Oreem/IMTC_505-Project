@@ -122,8 +122,13 @@ public class CampusTutorial : MonoBehaviour
         if (enableNarration && playWelcomeOnSceneStart && stage == Stage.Idle && welcomeBoard && welcomeBoard.activeInHierarchy) {
             var scene = gameObject.scene;
             string sceneKey = string.IsNullOrEmpty(scene.path) ? scene.name : scene.path;
-            if (welcomedScenes.Add(sceneKey)) PlayVoice("welcome");
+            if (welcomedScenes.Add(sceneKey)) StartCoroutine(PlayWelcomeAfterReveal());
         }
+    }
+    System.Collections.IEnumerator PlayWelcomeAfterReveal() {
+        yield return null;
+        while (AudioManager.Instance != null && AudioManager.Instance.IsPlaying(SoundID.WorldReveal)) yield return null;
+        if (isActiveAndEnabled && stage == Stage.Idle && welcomeBoard && welcomeBoard.activeInHierarchy) PlayVoice("welcome");
     }
     void Resolve() {
         var gm = GameManager.Instance;

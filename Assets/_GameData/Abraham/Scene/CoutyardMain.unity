@@ -431,6 +431,7 @@ GameObject:
   - component: {fileID: 17405060}
   - component: {fileID: 17405059}
   - component: {fileID: 17405064}
+  - component: {fileID: 17405065}
   m_Layer: 0
   m_Name: BeanBag (6)
   m_TagString: BeanBag
@@ -605,6 +606,25 @@ MonoBehaviour:
   respawnDelay: 0.75
   killHeight: -5
   idleRespawnTime: 4
+--- !u!114 &17405065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17405057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862d002a228a3c048a11f71cafefb4a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeanBagSound
+  board: {fileID: 8975603402326208990}
+  minThrowSpeed: 1
+  fullThrowSpeed: 5
+  minHitSpeed: 0.5
+  fullHitSpeed: 5
+  hitCooldown: 0.3
+  minVolume: 0.35
 --- !u!1001 &19720206
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4101,7 +4121,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &186449696
 Transform:
   m_ObjectHideFlags: 0
@@ -4124,7 +4144,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 186449695}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0895f1e82f6dc56419dfab32e0faed74, type: 3}
   m_Name: 
@@ -7911,6 +7931,7 @@ GameObject:
   - component: {fileID: 350969159}
   - component: {fileID: 350969158}
   - component: {fileID: 350969163}
+  - component: {fileID: 350969164}
   m_Layer: 0
   m_Name: BeanBag (7)
   m_TagString: BeanBag
@@ -8085,6 +8106,25 @@ MonoBehaviour:
   respawnDelay: 0.75
   killHeight: -5
   idleRespawnTime: 4
+--- !u!114 &350969164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350969156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862d002a228a3c048a11f71cafefb4a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeanBagSound
+  board: {fileID: 8975603402326208990}
+  minThrowSpeed: 1
+  fullThrowSpeed: 5
+  minHitSpeed: 0.5
+  fullHitSpeed: 5
+  hitCooldown: 0.3
+  minVolume: 0.35
 --- !u!1 &352047627
 GameObject:
   m_ObjectHideFlags: 0
@@ -8154,6 +8194,7 @@ GameObject:
   - component: {fileID: 353373431}
   - component: {fileID: 353373430}
   - component: {fileID: 353373435}
+  - component: {fileID: 353373436}
   m_Layer: 0
   m_Name: BeanBag (10)
   m_TagString: BeanBag
@@ -8328,6 +8369,25 @@ MonoBehaviour:
   respawnDelay: 0.75
   killHeight: -5
   idleRespawnTime: 4
+--- !u!114 &353373436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353373428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862d002a228a3c048a11f71cafefb4a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeanBagSound
+  board: {fileID: 8975603402326208990}
+  minThrowSpeed: 1
+  fullThrowSpeed: 5
+  minHitSpeed: 0.5
+  fullHitSpeed: 5
+  hitCooldown: 0.3
+  minVolume: 0.35
 --- !u!1 &353496097
 GameObject:
   m_ObjectHideFlags: 0
@@ -11700,6 +11760,30 @@ PrefabInstance:
       propertyPath: m_fontSize
       value: 0.25
       objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontStyle
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294967295
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4041130790623444428, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279968043
@@ -14997,6 +15081,7 @@ MonoBehaviour:
   maxStretch: 0.3
   faceLockDistance: 0.35
   ballRadius: 0.02
+  minHitVolume: 0.4
 --- !u!1 &665021227
 GameObject:
   m_ObjectHideFlags: 0
@@ -26230,6 +26315,7 @@ GameObject:
   - component: {fileID: 1216622451}
   - component: {fileID: 1216622450}
   - component: {fileID: 1216622455}
+  - component: {fileID: 1216622456}
   m_Layer: 0
   m_Name: BeanBag (9)
   m_TagString: BeanBag
@@ -26404,6 +26490,25 @@ MonoBehaviour:
   respawnDelay: 0.75
   killHeight: -5
   idleRespawnTime: 4
+--- !u!114 &1216622456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216622448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862d002a228a3c048a11f71cafefb4a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeanBagSound
+  board: {fileID: 8975603402326208990}
+  minThrowSpeed: 1
+  fullThrowSpeed: 5
+  minHitSpeed: 0.5
+  fullHitSpeed: 5
+  hitCooldown: 0.3
+  minVolume: 0.35
 --- !u!1001 &1216791269
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28151,6 +28256,7 @@ GameObject:
   - component: {fileID: 1295264923}
   - component: {fileID: 1295264922}
   - component: {fileID: 1295264927}
+  - component: {fileID: 1295264928}
   m_Layer: 0
   m_Name: BeanBag (8)
   m_TagString: BeanBag
@@ -28325,6 +28431,25 @@ MonoBehaviour:
   respawnDelay: 0.75
   killHeight: -5
   idleRespawnTime: 4
+--- !u!114 &1295264928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295264920}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862d002a228a3c048a11f71cafefb4a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeanBagSound
+  board: {fileID: 8975603402326208990}
+  minThrowSpeed: 1
+  fullThrowSpeed: 5
+  minHitSpeed: 0.5
+  fullHitSpeed: 5
+  hitCooldown: 0.3
+  minVolume: 0.35
 --- !u!1 &1295557865
 GameObject:
   m_ObjectHideFlags: 0
@@ -29967,6 +30092,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
       objectReference: {fileID: 2100000, guid: 840f8dcf00d5b494b83f7aa6ba3966cb, type: 2}
+    - target: {fileID: 2034208795755057262, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
+      propertyPath: playPanelSounds
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2229976010494433371, guid: b1d5030c1a2348745bb92237842fe2ba, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -30767,6 +30896,67 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffffi
+--- !u!1001 &1356668134
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 700483699168041133, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_Name
+      value: AudioManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3476601253859204627, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7273573112887925174, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
+      propertyPath: sounds.Array.data[22].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: 8fb2d8c9eda8dd14c9e6ad10886e1b40, type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: baeb5cbf14ca4e2409d3279c1d8b935c, type: 3}
 --- !u!1 &1370109905
 GameObject:
   m_ObjectHideFlags: 0
@@ -36513,6 +36703,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TableTennisNet
   dropPush: 0.3
+  soundCooldown: 0.2
 --- !u!1 &1624162906
 GameObject:
   m_ObjectHideFlags: 0
@@ -39424,6 +39615,26 @@ PrefabInstance:
       propertyPath: m_text
       value: Archery Club
       objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontStyle
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294967295
+      objectReference: {fileID: 0}
     - target: {fileID: 3145781025085019727, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -39646,6 +39857,7 @@ MonoBehaviour:
   infoPanel: {fileID: 1788274100}
   clubTitle: {fileID: 1788274099}
   playingZone: {fileID: 1788274098}
+  playPanelSounds: 1
   bow: {fileID: 3650871271726314414}
   bowHand: {fileID: 1716547446}
   target: {fileID: 5034847033332081471}
@@ -40437,7 +40649,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 78e230cfa1ad2f24d99a70bf4bba2183, type: 2}
     - target: {fileID: 1419557445620909217, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: raycastLayers.m_Bits
-      value: 4294967167
+      value: 119
       objectReference: {fileID: 0}
     - target: {fileID: 1579840642127032594, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -40503,6 +40715,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: df15741c9b4202f438fa87fed298286e, type: 2}
+    - target: {fileID: 4392678905689764661, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
+      propertyPath: playPanelSounds
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4801554942071521577, guid: d3af894e76d78c4409297c6f09361a8e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -43107,6 +43323,7 @@ MonoBehaviour:
   maxStretch: 0.3
   faceLockDistance: 0.35
   ballRadius: 0.02
+  minHitVolume: 0.4
 --- !u!65 &1923537430
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -46281,6 +46498,7 @@ MonoBehaviour:
   infoPanel: {fileID: 8239890}
   clubTitle: {fileID: 1319826089}
   playingZone: {fileID: 157572343}
+  playPanelSounds: 1
   ball: {fileID: 1354702218}
   ai: {fileID: 853935656}
   net: {fileID: 1618731996}
@@ -49326,6 +49544,26 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -0.137
       objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontStyle
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3140651611531542883, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294967295
+      objectReference: {fileID: 0}
     - target: {fileID: 3145781025085019727, guid: 85352562992d4e545b1c32cee9f8985a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -51495,6 +51733,7 @@ MonoBehaviour:
   infoPanel: {fileID: 697847320}
   clubTitle: {fileID: 2053846494}
   playingZone: {fileID: 1591005903}
+  playPanelSounds: 1
   holeTrigger: {fileID: 1893669162}
   beanBagTag: BeanBag
   bagsToWin: 4
@@ -52314,6 +52553,7 @@ GameObject:
   - component: {fileID: 8164078558448262345}
   - component: {fileID: 8164078558448262344}
   - component: {fileID: 8164078558448262347}
+  - component: {fileID: 8164078558448262348}
   m_Layer: 0
   m_Name: BeanBag
   m_TagString: BeanBag
@@ -52416,6 +52656,25 @@ MonoBehaviour:
   respawnDelay: 0.75
   killHeight: -5
   idleRespawnTime: 4
+--- !u!114 &8164078558448262348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8164078558448262343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862d002a228a3c048a11f71cafefb4a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeanBagSound
+  board: {fileID: 8975603402326208990}
+  minThrowSpeed: 1
+  fullThrowSpeed: 5
+  minHitSpeed: 0.5
+  fullHitSpeed: 5
+  hitCooldown: 0.3
+  minVolume: 0.35
 --- !u!1 &8164078559678198069
 GameObject:
   m_ObjectHideFlags: 0
@@ -53072,3 +53331,4 @@ SceneRoots:
   - {fileID: 1025142954}
   - {fileID: 1380863954}
   - {fileID: 35926418}
+  - {fileID: 1356668134}

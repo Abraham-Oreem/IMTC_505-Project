@@ -14,8 +14,12 @@ public abstract class ClubBase : MonoBehaviour
 
     [SerializeField] private GameObject playingZone;
 
+    [Header("Sound")]
+    [SerializeField] private bool playPanelSounds = true;
+
     public ClubData Data => data;
     protected bool PlayerInZone => playerInZone;
+    protected virtual bool MusicStartsWithChallenge => false;
 
     protected ClubState state = ClubState.Idle;
     public ClubState State => state;
@@ -42,6 +46,8 @@ public abstract class ClubBase : MonoBehaviour
 
     protected virtual void OnDestroy()
     {
+        if (AudioManager.Instance != null && data != null)
+            AudioManager.Instance.ExitClub(data.id);
         if (GameManager.Instance != null)
             GameManager.Instance.VRInput.RightSecondaryPressed -= OnConfirmPressed;
     }
@@ -61,6 +67,11 @@ public abstract class ClubBase : MonoBehaviour
     protected virtual void OnPlayerEnterZone()
     {
         playerInZone = true;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.EnterClub(data.id);
+        if (!MusicStartsWithChallenge || state == ClubState.Active)
+            StartClubMusic();
+        PlayPanelSound(SoundID.PanelOpen);
 
         if (state == ClubState.Idle)
         {
@@ -77,6 +88,10 @@ public abstract class ClubBase : MonoBehaviour
     protected virtual void OnPlayerExitZone()
     {
         playerInZone = false;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ExitClub(data.id);
+        if (infoPanel != null && infoPanel.gameObject.activeSelf)
+            PlayPanelSound(SoundID.PanelClose);
         HidePanel();
 
         if (state == ClubState.Intro || state == ClubState.Instructions)
@@ -91,12 +106,17 @@ public abstract class ClubBase : MonoBehaviour
         if (!playerInZone) return;
         if (state == ClubState.Complete)
         {
+            if (infoPanel != null && infoPanel.gameObject.activeSelf)
+                PlayPanelSound(SoundID.PanelClose);
             HidePanel();
+            StartClubMusic();
             OnCompletionDismissed();
             return;
         }
 
         if (state != ClubState.Intro && state != ClubState.Instructions) return;
+
+        PlayPanelSound(SoundID.NextStep);
 
         if (state == ClubState.Intro)
         {
@@ -118,6 +138,7 @@ public abstract class ClubBase : MonoBehaviour
         OnInstructionsCompleted();
 
         state = ClubState.Active;
+        StartClubMusic();
         StartActivity();
     }
 
@@ -161,6 +182,18 @@ public abstract class ClubBase : MonoBehaviour
         infoPanel.Show(title, text, photo, btnText);
     }
 
+    private void StartClubMusic()
+    {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.StartClubMusic(data.id);
+    }
+
+    private void PlayPanelSound(SoundID id)
+    {
+        if (playPanelSounds && AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(id);
+    }
+
     private void HidePanel()
     {
         if (infoPanel != null)
@@ -202,6 +235,8 @@ public abstract class ClubBase : MonoBehaviour
     protected virtual void Complete()
     {
         state = ClubState.Complete;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayOneShot(SoundID.ClubComplete);
         GameManager.Instance.MarkClubComplete(data.id);
         GameManager.Instance.player.EnableMovement();
         if (playerInZone)
