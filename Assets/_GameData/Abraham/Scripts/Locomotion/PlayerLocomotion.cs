@@ -118,6 +118,23 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         canTurn = true;
     }
 
+    public void SetCanTurn(bool allowed)
+    {
+        canTurn = allowed;
+    }
+
+    public void SetCanTeleport(bool allowed)
+    {
+        if (!allowed)
+        {
+            isAiming = false;
+            hasValidTarget = false;
+            teleportLine.enabled = false;
+            HideRing();
+        }
+        canTeleport = allowed;
+    }
+
     public void DisableMovement()
     {
         CancelCurrentAction();
@@ -155,12 +172,41 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         HideRing();
     }
 
+    private int stickBlockers;
+
+    public void BlockStickInput()
+    {
+        stickBlockers++;
+        if (!isBusy)
+        {
+            isAiming = false;
+            hasValidTarget = false;
+            teleportLine.enabled = false;
+            HideRing();
+        }
+    }
+
+    public void UnblockStickInput()
+    {
+        stickBlockers = Mathf.Max(0, stickBlockers - 1);
+        waitForSticksCentered = true;
+    }
+
+    private bool waitForSticksCentered;
+
     private void Update()
     {
         if (isBusy) return;
+        if (stickBlockers > 0) return;
 
         Vector2 stick = GameManager.Instance.VRInput.RightJoystick;
         Vector2 stickRight = GameManager.Instance.VRInput.LeftJoystick;
+
+        if (waitForSticksCentered)
+        {
+            if (stick.magnitude > resetThreshold || stickRight.magnitude > resetThreshold) return;
+            waitForSticksCentered = false;
+        }
 
         if (canTeleport)
             HandleTeleport(stick);

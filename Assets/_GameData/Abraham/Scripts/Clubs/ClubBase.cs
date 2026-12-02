@@ -198,6 +198,14 @@ public abstract class ClubBase : MonoBehaviour
     {
         if (infoPanel != null)
             infoPanel.Hide();
+        ResetPanelPlacement();
+    }
+
+    private void ResetPanelPlacement()
+    {
+        if (infoPanel == null) return;
+        PanelMover mover = infoPanel.GetComponentInParent<PanelMover>(true);
+        if (mover != null) mover.ResetToOriginal();
     }
 
 

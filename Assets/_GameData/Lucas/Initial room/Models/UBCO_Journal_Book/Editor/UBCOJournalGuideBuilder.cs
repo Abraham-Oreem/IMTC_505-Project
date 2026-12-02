@@ -78,14 +78,9 @@ public static class UBCOJournalGuideBuilder
             wood, dark, gold, post, font);
         Transform arrow = BuildArrow(root.transform, journal.transform,
             camera.transform, gold, arrowTip);
-        RectTransform hud = BuildHud(camera.transform, font,
-            out TMP_Text title, out TMP_Text body);
 
         runtimeGuide.welcomeSign = sign;
         runtimeGuide.bookArrow = arrow;
-        runtimeGuide.headsetHint = hud;
-        runtimeGuide.hintTitle = title;
-        runtimeGuide.hintBody = body;
         runtimeGuide.bobAmplitude = .035f;
         runtimeGuide.bobFrequency = 2.5f;
 
@@ -96,7 +91,7 @@ public static class UBCOJournalGuideBuilder
         if (SceneView.lastActiveSceneView != null)
             SceneView.lastActiveSceneView.FrameSelected();
         Undo.CollapseUndoOperations(group);
-        Debug.Log("[UBCO Room Guide] Created editable welcome sign, floating arrow and XR HUD. " +
+        Debug.Log("[UBCO Room Guide] Created editable welcome sign and floating arrow. " +
                   "Save the scene (Ctrl+S). Journal Book and controller scripts were not modified.", root);
     }
 
@@ -350,67 +345,5 @@ public static class UBCOJournalGuideBuilder
         return arrow.transform;
     }
 
-    private static RectTransform BuildHud(Transform xrCamera, TMP_FontAsset font,
-        out TMP_Text title, out TMP_Text body)
-    {
-        GameObject hudGo = new GameObject(HudName, typeof(RectTransform),
-            typeof(Canvas), typeof(CanvasScaler));
-        hudGo.transform.SetParent(xrCamera,false);
-        RectTransform rect = hudGo.GetComponent<RectTransform>();
-        rect.localPosition = new Vector3(0,.24f,.85f);
-        rect.localRotation = Quaternion.identity;
-        rect.localScale = Vector3.one * .001f;
-        rect.sizeDelta = new Vector2(1080,272);
-        Canvas canvas = hudGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.WorldSpace;
-        canvas.worldCamera = xrCamera.GetComponent<Camera>();
-        canvas.overrideSorting = true;
-        canvas.sortingOrder = 100;
-
-        RectTransform background = UiRect("Translucent_Brown_Panel_EDIT_COLOR",
-            hudGo.transform, new Vector2(1080,272),Vector2.zero);
-        Image image = background.gameObject.AddComponent<Image>();
-        image.color = new Color(.18f,.105f,.065f,.76f);
-        image.raycastTarget = false;
-
-        title = UiText("Title_EDIT_TEXT", background, font,
-            "THE STORY STARTS HERE", new Vector2(0,54),
-            new Vector2(1010,90),52,new Color(1f,.86f,.63f));
-        body = UiText("Body_EDIT_TEXT", background, font,
-            "Find the journal beneath the arrow\nHold GRIP to turn its pages",
-            new Vector2(0,-47),new Vector2(1010,133),37,Color.white);
-        return rect;
-    }
-
-    private static RectTransform UiRect(string name, Transform parent,
-        Vector2 size, Vector2 anchoredPosition)
-    {
-        GameObject obj = new GameObject(name,typeof(RectTransform));
-        obj.transform.SetParent(parent,false);
-        RectTransform rect = obj.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = new Vector2(.5f,.5f);
-        rect.pivot = new Vector2(.5f,.5f);
-        rect.anchoredPosition = anchoredPosition;
-        rect.sizeDelta = size;
-        rect.localScale = Vector3.one;
-        rect.localRotation = Quaternion.identity;
-        return rect;
-    }
-
-    private static TMP_Text UiText(string name, Transform parent,
-        TMP_FontAsset font, string text, Vector2 position,
-        Vector2 size, float fontSize, Color color)
-    {
-        RectTransform rect = UiRect(name,parent,size,position);
-        TextMeshProUGUI label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = font;
-        label.text = text;
-        label.fontSize = fontSize;
-        label.color = color;
-        label.alignment = TextAlignmentOptions.Center;
-        label.textWrappingMode = TextWrappingModes.Normal;
-        label.raycastTarget = false;
-        return label;
-    }
 }
 #endif

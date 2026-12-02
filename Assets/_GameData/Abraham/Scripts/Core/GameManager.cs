@@ -16,8 +16,15 @@ public class GameManager : MonoBehaviour
 
     public PlayerLocomotion player { get; private set; }
 
+    [Header("Pause")]
+    [SerializeField] private bool pauseWhenUnfocused = true;
+
     public event Action<ClubID> OnClubCompleted;
     public event Action OnAllClubsCompleted;
+    public event Action<bool> PausedChanged;
+
+    public bool IsPaused { get; private set; }
+    private float timeScaleBeforePause = 1f;
 
 
     private void Awake()
@@ -34,6 +41,35 @@ public class GameManager : MonoBehaviour
         InputActionMap map = inputActions.FindActionMap(actionMapName, true);
         VRInput = new InputManager(map);
         player = playerLocomotion;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (pauseWhenUnfocused) SetPaused(!hasFocus);
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseWhenUnfocused) SetPaused(pauseStatus);
+    }
+
+    public void SetPaused(bool paused)
+    {
+        if (paused == IsPaused) return;
+        IsPaused = paused;
+
+        if (paused)
+        {
+            timeScaleBeforePause = Time.timeScale;
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Time.timeScale = timeScaleBeforePause;
+        }
+
+        AudioListener.pause = paused;
+        PausedChanged?.Invoke(paused);
     }
 
 

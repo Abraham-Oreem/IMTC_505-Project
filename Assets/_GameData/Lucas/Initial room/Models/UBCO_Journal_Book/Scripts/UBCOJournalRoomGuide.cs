@@ -13,9 +13,6 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
     [Header("Editor-visible objects (drag/move directly in Scene)")]
     public Transform welcomeSign;
     public Transform bookArrow;
-    public RectTransform headsetHint;
-    public TMP_Text hintTitle;
-    public TMP_Text hintBody;
 
     [Header("Arrow motion")]
     [Range(0f, .15f)] public float bobAmplitude = .055f;
@@ -42,51 +39,31 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
     private LineRenderer midHaloLine;
     private LineRenderer haloLine;
     private LineRenderer coreLine;
-    private bool lastHintOpened = true;
     private bool previousLeftAim;
     private bool previousRightAim;
     private bool diveStarted;
     private Coroutine hapticRoutine;
     private HandInteractor lastLeftHand;
     private HandInteractor lastRightHand;
-
-    // Quest 2: B is Abraham's RightSecondaryButton. The sign is the only
-    // guidance visible before B; pressing B reveals the book arrow and HUD.
-    private InputManager startInput;
     private bool guidanceStarted;
+
+    public bool DiveStarted => diveStarted;
+    public UBCOJournalVRController Book => book;
 
     private void Awake()
     {
         // Scene-authored objects must stay visible in Edit Mode, but not appear
         // in the first rendered frame of the standalone Quest build.
         if (bookArrow != null) bookArrow.gameObject.SetActive(false);
-        if (headsetHint != null) headsetHint.gameObject.SetActive(false);
     }
 
-    private void Update()
-    {
-        // GameManager may initialize after this component, so retry binding.
-        if (!guidanceStarted && startInput == null) BindStartInput();
-    }
-
-    private void BindStartInput()
-    {
-        if (startInput != null) return;
-        if (GameManager.Instance == null || GameManager.Instance.VRInput == null)
-            return;
-        startInput = GameManager.Instance.VRInput;
-        startInput.RightSecondaryPressed += OnStartButtonPressed;
-    }
-
-    private void OnStartButtonPressed()
+    public void StartGuidance()
     {
         if (guidanceStarted || diveStarted) return;
         guidanceStarted = true;
         bool opened = book != null && book.frontCover != null &&
                       book.frontCover.turnProgress > .94f;
-        if (headsetHint != null) headsetHint.gameObject.SetActive(true);
         if (bookArrow != null) bookArrow.gameObject.SetActive(!opened);
-        SetHintText(opened);
         previousLeftAim = false;
         previousRightAim = false;
     }
@@ -118,7 +95,7 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
     private void Initialize(UBCOJournalVRController owner)
     {
         if (book != null) return;
-        if (bookArrow == null || headsetHint == null || hintTitle == null || hintBody == null)
+        if (bookArrow == null)
         {
             Debug.LogWarning("[Journal Guide] Prefab references are missing. Reimport JournalRoomGuide_Editable prefab.", this);
             return;
@@ -135,16 +112,9 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
         book = owner;
         // Preserve the arrow position authored in Edit Mode, relative to the book.
         initialArrowOffset = bookArrow.position - book.transform.position;
-        // Move the already-authored HUD under the actual XR camera. Its local
-        // transform is preserved, so its Edit Mode offset is respected.
-        headsetHint.SetParent(head.transform, false);
-        headsetHint.localRotation = Quaternion.identity;
         // Only the physical welcome sign shows when the room first opens.
         bookArrow.gameObject.SetActive(false);
-        headsetHint.gameObject.SetActive(false);
-        SetHintText(false);
         SetWelcomeStartText();
-        BindStartInput();
         CreatePhotoOutline();
     }
 
@@ -156,13 +126,9 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
         lastLeftHand = left;
         lastRightHand = right;
         bool opened = book.frontCover != null && book.frontCover.turnProgress > .94f;
-        // B gates the HUD/arrow only. Photo outline and haptics must remain
-        // available when an opened, interactive photo is aimed at, even if
-        // the player opened the book before pressing B.
         if (!guidanceStarted)
         {
             if (bookArrow != null) bookArrow.gameObject.SetActive(false);
-            if (headsetHint != null) headsetHint.gameObject.SetActive(false);
         }
         else
         {
@@ -181,7 +147,6 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
                         bookArrow.rotation = Quaternion.LookRotation(-direction.normalized, Vector3.up);
                 }
             }
-            SetHintText(opened);
         }
 
         bool aiming = opened && photoVisible && (leftAiming || rightAiming);
@@ -207,27 +172,11 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
         previousRightAim = rightAiming;
     }
 
-    private void SetHintText(bool opened)
-    {
-        if (hintTitle == null || hintBody == null || (lastHintOpened == opened && book != null)) return;
-        lastHintOpened = opened;
-        if (opened)
-        {
-            hintTitle.text = "A NEW WORLD IS WAITING";
-            hintBody.text = "Hold TRIGGER to aim at the photo\nPress GRIP to enter";
-        }
-        else
-        {
-            hintTitle.text = "THE STORY STARTS HERE";
-            hintBody.text = "Find the journal beneath the arrow\nHold GRIP to turn its pages";
-        }
-    }
-
     public void BeginPhotoDive(HandInteractor pressedHand, float duration)
     {
         diveStarted = true;
         if (bookArrow != null) bookArrow.gameObject.SetActive(false);
-        if (headsetHint != null) headsetHint.gameObject.SetActive(false);
+        ControllerHints.HideAllHints();
         if (farHaloLine != null) farHaloLine.enabled = false;
         if (midHaloLine != null) midHaloLine.enabled = false;
         if (haloLine != null) haloLine.enabled = false;
@@ -372,22 +321,8 @@ public sealed class UBCOJournalRoomGuide : MonoBehaviour
         if (coreLine != null) coreLine.SetPositions(corners);
     }
 
-    private void OnDisable()
-    {
-        if (startInput != null)
-        {
-            startInput.RightSecondaryPressed -= OnStartButtonPressed;
-            startInput = null;
-        }
-    }
-
     private void OnDestroy()
     {
-        if (startInput != null)
-        {
-            startInput.RightSecondaryPressed -= OnStartButtonPressed;
-            startInput = null;
-        }
         if (farHaloLine != null && farHaloLine.material != null) Destroy(farHaloLine.material);
         if (midHaloLine != null && midHaloLine.material != null) Destroy(midHaloLine.material);
         if (haloLine != null && haloLine.material != null) Destroy(haloLine.material);

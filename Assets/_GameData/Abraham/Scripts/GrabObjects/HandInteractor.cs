@@ -94,6 +94,21 @@ public class HandInteractor : MonoBehaviour
 
     public bool IsHoldingSomething => held != null;
 
+    public Transform RayOrigin => rayOrigin;
+    public Vector3 RayDirection => -rayOrigin.forward;
+
+    public void DrawHeldRay(Vector3 end)
+    {
+        rayLine.enabled = true;
+        rayLine.SetPosition(0, rayOrigin.position);
+        rayLine.SetPosition(1, end);
+    }
+
+    public void ClearHeldRay()
+    {
+        rayLine.enabled = isPointing;
+    }
+
 
     public bool ForceGrab(IGrabbable grabbable)
     {
