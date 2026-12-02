@@ -160,12 +160,13 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
         if (isBusy) return;
 
         Vector2 stick = GameManager.Instance.VRInput.RightJoystick;
+        Vector2 stickRight = GameManager.Instance.VRInput.LeftJoystick;
 
         if (canTeleport)
             HandleTeleport(stick);
 
         if (canTurn && !isAiming)
-            HandleSnapTurn(stick);
+            HandleSnapTurn(stickRight);
     }
 
     private IEnumerator MoveWithVignette(Action move)
