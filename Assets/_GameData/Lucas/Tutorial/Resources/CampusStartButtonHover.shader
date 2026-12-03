@@ -3,12 +3,12 @@ Shader "Lucas/CampusStartButtonHover"
     Properties { [MainColor] _HoverColor ("Hover Color", Color) = (1,0.89,0.49,1) }
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry+1" }
         Pass
         {
             Name "StartButtonHover"
             Tags { "LightMode"="SRPDefaultUnlit" }
-            Cull Back ZWrite On ZTest LEqual
+            Cull Off ZWrite On ZTest LEqual
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag

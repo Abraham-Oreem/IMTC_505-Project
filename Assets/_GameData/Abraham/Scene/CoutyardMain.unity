@@ -31957,6 +31957,29 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 139300164145935440, guid: de900959b86be5644adbacf66066d9ed, type: 3}
+      propertyPath: m_text
+      value: 'Discover a variety of student clubs, each offering a unique and exciting activity. Explore the campus at your own pace, visit all five clubs, and complete their activities.
+
+
+        Ready to begin your campus adventure?'
+      objectReference: {fileID: 0}
+    - target: {fileID: 139300164145935440, guid: de900959b86be5644adbacf66066d9ed, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.8503916
+      objectReference: {fileID: 0}
+    - target: {fileID: 139300164145935440, guid: de900959b86be5644adbacf66066d9ed, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.90708435
+      objectReference: {fileID: 0}
+    - target: {fileID: 139300164145935440, guid: de900959b86be5644adbacf66066d9ed, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.9245283
+      objectReference: {fileID: 0}
+    - target: {fileID: 139300164145935440, guid: de900959b86be5644adbacf66066d9ed, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4292470764
+      objectReference: {fileID: 0}
     - target: {fileID: 5243230725755365456, guid: de900959b86be5644adbacf66066d9ed, type: 3}
       propertyPath: m_Name
       value: TutorialSystem

@@ -41,8 +41,10 @@ public class CampusTutorial : MonoBehaviour
     public Hand startHintHand = Hand.Right;
     [Tooltip("Wait for the original controller hint to fade out before showing the next. Default fade-out takes 0.5 seconds.")]
     [Min(.5f)] public float startHintSwitchDelay = .55f;
-    [Tooltip("Mesh Renderer of the physical gold StartButton under CampusWelcomeSections. Never assign the transparent StartTutorialButton UI.")]
-    public Renderer startButtonRenderer;
+    // Legacy serialized field; the hover mesh no longer needs a source Renderer.
+    [HideInInspector] public Renderer startButtonRenderer;
+    [Tooltip("Absolute board-local depth of the hover surface. Original gold front is 0.095 m; lettering begins at 0.098 m.")]
+    [Range(.0952f,.0975f)] public float startHoverSurfaceDepth = .0965f;
     [Range(1f,2f)] public float startHoverBrightness = 1.25f;
     [HideInInspector] public float startHoverEmission = .45f; // legacy serialized value
     [Tooltip("Color of the physical button while aimed at; independent of scene lighting.")]
@@ -92,18 +94,14 @@ public class CampusTutorial : MonoBehaviour
     static readonly HashSet<string> startHintScenes = new HashSet<string>();
     bool firstStartHintVisit, startHintConsumed;
     ControllerHints startHintOwner;
-    Renderer highlightedStartRenderer;
     ControllerButton startHintButton;
     bool startHintShowing;
     float startHintNextShowTime;
-    Material[] startOriginalMaterials, startHighlightMaterials;
-    MaterialPropertyBlock startOriginalBlock;
-    MaterialPropertyBlock[] startOriginalSlotBlocks;
-    bool startHoverApplied;
-    bool warnedMissingStartRenderer;
-    static readonly int StartHighlightColor = Shader.PropertyToID("_HoverColor");
-    Shader startHoverShader;
+    GameObject startHoverSurface;
+    Mesh startHoverMesh;
+    Material startHoverMaterial;
     bool warnedMissingStartShader;
+    static readonly int StartHighlightColor = Shader.PropertyToID("_HoverColor");
     bool leftAimLogged, rightAimLogged;
     bool leftAimResult, rightAimResult;
     void PlayVoice(params string[] clips) {
@@ -253,6 +251,7 @@ public class CampusTutorial : MonoBehaviour
         ClearControllerHint();
         StopVoice();
         UnbindInput();
+        ReleaseStartHoverSurface();
         if (ringMaterial) Destroy(ringMaterial);
         if (roundedSprite) Destroy(roundedSprite);
         if (roundedTexture) Destroy(roundedTexture);
@@ -312,65 +311,87 @@ public class CampusTutorial : MonoBehaviour
         startPreviewUntil = 0f;
         SetStartHover(false);
     }
-    // Only the physical OBJ mesh is a visual target. The transparent UI Button
-    // continues to be the hit-test target and is never recolored.
-    bool IsPhysicalBoardRenderer(Renderer renderer) {
-        return renderer && welcomeBoard && renderer is MeshRenderer
-            && renderer.transform.IsChildOf(welcomeBoard.transform)
-            && (!startButton || !renderer.transform.IsChildOf(startButton.transform))
-            && !renderer.GetComponentInParent<Canvas>();
-    }
-    static bool IsStartMeshName(string name) {
-        if (string.IsNullOrEmpty(name)) return false;
-        name = name.Trim();
-        if (string.Equals(name, "StartButton", System.StringComparison.OrdinalIgnoreCase)) return true;
-        if (!name.StartsWith("StartButton", System.StringComparison.OrdinalIgnoreCase)) return false;
-        string suffix = name.Substring("StartButton".Length).Trim(' ', '_', '.', '-', '(', ')');
-        return int.TryParse(suffix, out _);
-    }
-    bool MatchesPhysicalStartShape(Renderer renderer) {
-        // Source OBJ: x = +/-0.38, y = 0.876..1.026, depth = 0.023 m.
-        // Compare the oriented mesh bounds in board space, not its world AABB.
-        if (!IsPhysicalBoardRenderer(renderer)) return false;
-        var mf = renderer.GetComponent<MeshFilter>();
-        if (!mf || !mf.sharedMesh) return false;
-        Bounds bounds = mf.sharedMesh.bounds;
-        Matrix4x4 toBoard = welcomeBoard.transform.worldToLocalMatrix * renderer.localToWorldMatrix;
-        Vector3 min = new Vector3(float.PositiveInfinity,float.PositiveInfinity,float.PositiveInfinity);
-        Vector3 max = -min;
-        for (int i = 0; i < 8; i++) {
-            Vector3 corner = bounds.center + Vector3.Scale(bounds.extents,
-                new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-            Vector3 point = toBoard.MultiplyPoint3x4(corner);
-            min = Vector3.Min(min,point); max = Vector3.Max(max,point);
+    // Exact front-face geometry extracted from the 34 triangles of the original
+    // CampusWelcomeSections.obj StartButton group. Coordinates are in board space.
+    // This works even if Unity merges the imported mesh and shares its Gold material.
+    static readonly Vector2[] StartFaceVertices = {
+        new Vector2(-0.366820f, 1.012820f), new Vector2(-0.372416f, 1.006001f), new Vector2(-0.379135f, 0.989779f),
+        new Vector2(-0.360001f, 1.018416f), new Vector2(-0.380000f, 0.981000f), new Vector2(-0.352221f, 1.022575f),
+        new Vector2(-0.343779f, 1.025135f), new Vector2(-0.335000f, 1.026000f), new Vector2(-0.335000f, 0.876000f),
+        new Vector2(0.335000f, 0.876000f), new Vector2(0.335000f, 1.026000f), new Vector2(0.380000f, 0.921000f),
+        new Vector2(0.380000f, 0.981000f), new Vector2(0.343779f, 1.025135f), new Vector2(0.352221f, 1.022575f),
+        new Vector2(0.379135f, 0.989779f), new Vector2(0.366820f, 1.012820f), new Vector2(0.360001f, 1.018416f),
+        new Vector2(0.372416f, 1.006001f), new Vector2(0.376575f, 0.998221f), new Vector2(0.366820f, 0.889180f),
+        new Vector2(0.372416f, 0.895999f), new Vector2(0.379135f, 0.912221f), new Vector2(0.352221f, 0.879425f),
+        new Vector2(0.360001f, 0.883584f), new Vector2(0.343779f, 0.876865f), new Vector2(0.376575f, 0.903779f),
+        new Vector2(-0.380000f, 0.921000f), new Vector2(-0.343779f, 0.876865f), new Vector2(-0.352221f, 0.879425f),
+        new Vector2(-0.360001f, 0.883584f), new Vector2(-0.379135f, 0.912221f), new Vector2(-0.366820f, 0.889180f),
+        new Vector2(-0.372416f, 0.895999f), new Vector2(-0.376575f, 0.903779f), new Vector2(-0.376575f, 0.998221f),
+    };
+    static readonly int[] StartFaceTriangles = {
+        0, 1, 2, 0, 2, 3, 3, 2, 4, 3, 4, 5,
+        5, 4, 6, 6, 4, 7, 7, 4, 8, 7, 8, 9,
+        7, 9, 10, 10, 9, 11, 10, 11, 12, 10, 12, 13,
+        13, 12, 14, 14, 12, 15, 14, 15, 16, 14, 16, 17,
+        16, 15, 18, 18, 15, 19, 20, 21, 22, 20, 22, 23,
+        20, 23, 24, 23, 22, 11, 23, 11, 25, 25, 11, 9,
+        22, 21, 26, 8, 4, 27, 8, 27, 28, 28, 27, 29,
+        29, 27, 30, 30, 27, 31, 30, 31, 32, 32, 31, 33,
+        33, 31, 34, 2, 1, 35,
+    };
+    float StartFrontSide() {
+        // The stock WelcomeBoard canvas sits at z = +0.108, facing the player.
+        // Support a mirrored board as well, using the live UI position.
+        if (welcomeBoard && startButton) {
+            float z = welcomeBoard.transform.InverseTransformPoint(startButton.transform.position).z;
+            if (Mathf.Abs(z) > .001f) return z >= 0f ? 1f : -1f;
         }
-        Vector3 size = max-min, center = (min+max)*.5f;
-        return Mathf.Abs(size.x-.76f)<.045f && Mathf.Abs(size.y-.15f)<.025f
-            && Mathf.Abs(size.z-.023f)<.025f && Mathf.Abs(center.x)<.045f
-            && Mathf.Abs(center.y-.951f)<.055f && Mathf.Abs(Mathf.Abs(center.z)-.0835f)<.045f;
+        return 1f;
     }
-    bool IsNamedStartMesh(Renderer renderer) {
-        if (!IsPhysicalBoardRenderer(renderer)) return false;
-        var mf = renderer.GetComponent<MeshFilter>();
-        return IsStartMeshName(renderer.gameObject.name) ||
-            (mf && mf.sharedMesh && IsStartMeshName(mf.sharedMesh.name));
-    }
-    Renderer ResolveStartRenderer() {
-        if (IsNamedStartMesh(startButtonRenderer) || MatchesPhysicalStartShape(startButtonRenderer)) return startButtonRenderer;
-        if (!welcomeBoard) return null;
-        Renderer shapeMatch = null;
-        int shapeCount = 0;
-        foreach (var renderer in welcomeBoard.GetComponentsInChildren<MeshRenderer>(true)) {
-            if (IsNamedStartMesh(renderer)) { startButtonRenderer = renderer; return renderer; }
-            if (MatchesPhysicalStartShape(renderer)) { shapeMatch = renderer; shapeCount++; }
+    bool EnsureStartHoverSurface() {
+        if (startHoverSurface && startHoverMaterial && startHoverMesh) return true;
+        if (!welcomeBoard) return false;
+        var shader = Resources.Load<Shader>("CampusStartButtonHover");
+        if (!shader || !shader.isSupported) {
+            if (!warnedMissingStartShader) {
+                warnedMissingStartShader = true;
+                Debug.LogError("[Campus Tutorial] Missing/unsupported CampusStartButtonHover shader. Install Lucas/Tutorial/Resources.", this);
+            }
+            return false;
         }
-        // Never recolor the whole board or the separate letter meshes.
-        if (shapeCount == 1) { startButtonRenderer = shapeMatch; return shapeMatch; }
-        return null;
+        ReleaseStartHoverSurface();
+        startHoverSurface = new GameObject("StartButton Hover Surface (Runtime)", typeof(MeshFilter), typeof(MeshRenderer));
+        startHoverSurface.SetActive(false);
+        startHoverSurface.layer = welcomeBoard.layer;
+        startHoverSurface.transform.SetParent(welcomeBoard.transform, false);
+        float side = StartFrontSide();
+        var positions = new Vector3[StartFaceVertices.Length];
+        for (int i = 0; i < positions.Length; i++)
+            positions[i] = new Vector3(StartFaceVertices[i].x, StartFaceVertices[i].y, 0f);
+        startHoverMesh = new Mesh { name = "Campus Start Button Front Face" };
+        startHoverMesh.vertices = positions;
+        startHoverMesh.triangles = StartFaceTriangles;
+        startHoverMesh.RecalculateBounds();
+        startHoverSurface.GetComponent<MeshFilter>().sharedMesh = startHoverMesh;
+        startHoverMaterial = new Material(shader) { name = "Campus Start Button Hover (Runtime)" };
+        var r = startHoverSurface.GetComponent<MeshRenderer>();
+        r.sharedMaterial = startHoverMaterial;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        startHoverSurface.transform.localPosition = new Vector3(0f,0f,side * Mathf.Clamp(startHoverSurfaceDepth,.0952f,.0975f));
+        if (debugInteraction) Debug.Log("[Campus Tutorial] Created independent StartButton hover surface (34 triangles) under " + welcomeBoard.name, startHoverSurface);
+        return true;
+    }
+    void ReleaseStartHoverSurface() {
+        if (startHoverSurface) { startHoverSurface.SetActive(false); Destroy(startHoverSurface); }
+        if (startHoverMesh) Destroy(startHoverMesh);
+        if (startHoverMaterial) Destroy(startHoverMaterial);
+        startHoverSurface = null; startHoverMesh = null; startHoverMaterial = null;
     }
     [ContextMenu("Debug/Preview Start Button Highlight (Play Mode)")]
     void PreviewStartButtonHighlight() {
         if (!Application.isPlaying) { Debug.Log("[Campus Tutorial] Enter Play Mode first.",this); return; }
+        Resolve();
         StartCoroutine(PreviewStartButtonRoutine());
     }
     float startPreviewUntil;
@@ -389,76 +410,19 @@ public class CampusTutorial : MonoBehaviour
     }
     void SetStartHover(bool hovered) {
         if (!hovered) {
-            if (highlightedStartRenderer && startOriginalMaterials != null) {
-                highlightedStartRenderer.sharedMaterials = startOriginalMaterials;
-                highlightedStartRenderer.SetPropertyBlock(startOriginalBlock != null && !startOriginalBlock.isEmpty ? startOriginalBlock : null);
-                if (startOriginalSlotBlocks != null)
-                    for (int i = 0; i < startOriginalSlotBlocks.Length; i++)
-                        highlightedStartRenderer.SetPropertyBlock(!startOriginalSlotBlocks[i].isEmpty ? startOriginalSlotBlocks[i] : null, i);
-            }
-            if (startHighlightMaterials != null)
-                foreach (var material in startHighlightMaterials)
-                    if (material) Destroy(material);
-            startOriginalMaterials = startHighlightMaterials = null;
-            startOriginalBlock = null;
-            startOriginalSlotBlocks = null;
-            highlightedStartRenderer = null;
-            startHoverApplied = false;
+            if (startHoverSurface) startHoverSurface.SetActive(false);
             return;
         }
-        if (startHoverApplied && highlightedStartRenderer) return;
-        if (startHoverApplied) SetStartHover(false);
-        var renderer = ResolveStartRenderer();
-        if (renderer && renderer.sharedMaterials.Length > 0) {
-            // Dedicated opaque unlit shader, loaded from Resources so it is included
-            // in the headset build. No dependency on imported Gold material keywords.
-            if (!startHoverShader) startHoverShader = Resources.Load<Shader>("CampusStartButtonHover");
-            if (!startHoverShader || !startHoverShader.isSupported) {
-                if (!warnedMissingStartShader) {
-                    warnedMissingStartShader = true;
-                    Debug.LogError("[Campus Tutorial] CampusStartButtonHover shader missing or unsupported. Install the shader in Lucas/Tutorial/Resources.",this);
-                }
-                return;
-            }
-            var originals = renderer.sharedMaterials;
-            var highlighted = new Material[originals.Length];
-            Color brighter = startHoverColor;
-            float boost = Mathf.Max(1f, startHoverBrightness) / 1.25f;
-            brighter.r *= boost; brighter.g *= boost; brighter.b *= boost;
-            brighter.a = 1f;
-            for (int i = 0; i < originals.Length; i++) {
-                var material = new Material(startHoverShader);
-                material.name = "Campus Start Button Hover (Runtime)";
-                material.SetColor(StartHighlightColor, brighter);
-                highlighted[i] = material;
-            }
-            bool supported = true;
-            if (supported) {
-                // Preserve renderer and per-material overrides. Temporarily remove
-                // them so they cannot mask the new material's hover appearance.
-                startOriginalBlock = new MaterialPropertyBlock();
-                renderer.GetPropertyBlock(startOriginalBlock);
-                startOriginalSlotBlocks = new MaterialPropertyBlock[originals.Length];
-                for (int i = 0; i < originals.Length; i++) {
-                    var block = new MaterialPropertyBlock();
-                    renderer.GetPropertyBlock(block, i);
-                    startOriginalSlotBlocks[i] = block;
-                    renderer.SetPropertyBlock(null, i);
-                }
-                renderer.SetPropertyBlock(null);
-                startOriginalMaterials = originals;
-                startHighlightMaterials = highlighted;
-                renderer.sharedMaterials = highlighted;
-                highlightedStartRenderer = renderer;
-                startHoverApplied = true;
-                if (debugInteraction) Debug.Log("[Campus Tutorial] Start hover ON: " + renderer.name + " / shader=" + startHoverShader.name, renderer);
-                return;
-            }
-            foreach (var material in highlighted) if (material) Destroy(material);
-        }
-        if (!warnedMissingStartRenderer) {
-            warnedMissingStartRenderer = true;
-            Debug.LogWarning("[Campus Tutorial] Physical StartButton mesh or supported material not found. Assign its Mesh Renderer to Start Button Renderer. Transparent UI remains unchanged.", this);
+        if (!EnsureStartHoverSurface()) return;
+        float depth = StartFrontSide() * Mathf.Clamp(startHoverSurfaceDepth,.0952f,.0975f);
+        startHoverSurface.transform.localPosition = new Vector3(0f,0f,depth);
+        Color brighter = startHoverColor;
+        float boost = Mathf.Max(1f,startHoverBrightness) / 1.25f;
+        brighter.r *= boost; brighter.g *= boost; brighter.b *= boost; brighter.a = 1f;
+        startHoverMaterial.SetColor(StartHighlightColor,brighter);
+        if (!startHoverSurface.activeSelf) {
+            startHoverSurface.SetActive(true);
+            if (debugInteraction) Debug.Log("[Campus Tutorial] Start hover ON: independent front-face mesh at z=" + depth, startHoverSurface);
         }
     }
     bool AimsAtButton(HandInteractor hand, float trigger, out string reason) {
@@ -480,7 +444,7 @@ public class CampusTutorial : MonoBehaviour
         var rect = startButton ? startButton.GetComponent<RectTransform>() : null;
         if (!rect || !rect.gameObject.activeInHierarchy) { reason = "StartTutorialButton missing or inactive"; return false; }
         // Prefer the live transparent click rectangle. If it is offset from the
-        // imported mesh, also accept the physical button's oriented mesh bounds.
+        // imported mesh, also accept the known board-local button face.
         var plane = new Plane(rect.forward,rect.position);
         float distance;
         bool rectangleHit = plane.Raycast(ray,out distance) && distance <= length;
@@ -489,18 +453,23 @@ public class CampusTutorial : MonoBehaviour
             rectangleHit = rect.rect.Contains(new Vector2(local.x,local.y));
         }
         if (!rectangleHit) {
-            var physical = ResolveStartRenderer();
-            var filter = physical ? physical.GetComponent<MeshFilter>() : null;
-            if (!filter || !filter.sharedMesh) { reason = "Ray misses UI rectangle; no physical mesh resolved"; return false; }
-            Matrix4x4 inverse = physical.worldToLocalMatrix;
-            Vector3 localDirection = inverse.MultiplyVector(ray.direction);
-            float factor = localDirection.magnitude;
-            if (factor < .00001f || !filter.sharedMesh.bounds.IntersectRay(
-                    new Ray(inverse.MultiplyPoint3x4(ray.origin),localDirection/factor),out float localDistance)) {
-                reason = "Ray misses UI rectangle and physical StartButton"; return false;
+            // Test the original physical button surface in board-local coordinates,
+            // not the whole imported renderer bounds (which can contain the board).
+            if (!welcomeBoard) { reason = "WelcomeBoard missing"; return false; }
+            var board = welcomeBoard.transform;
+            float side = StartFrontSide();
+            var surfacePlane = new Plane(board.TransformDirection(Vector3.forward * side),
+                board.TransformPoint(new Vector3(0f,.951f,side*.095f)));
+            if (!surfacePlane.Raycast(ray,out distance) || distance > length) {
+                reason = "Ray misses Start Button surface"; return false;
             }
-            distance = localDistance/factor;
-            if (distance > length) { reason = "Physical StartButton beyond ray length"; return false; }
+            Vector3 local = board.InverseTransformPoint(ray.GetPoint(distance));
+            // Rounded rectangle: exact source extents and 45 mm corner radius.
+            float dx = Mathf.Max(0f,Mathf.Abs(local.x)-.335f);
+            float dy = Mathf.Max(0f,Mathf.Abs(local.y-.951f)-.030f);
+            if (dx*dx+dy*dy > .045f*.045f) {
+                reason = "Ray misses Start Button face"; return false;
+            }
         }
         // The model can overlap the transparent button overlay; ignore only this board and hand.
         float rayDistance=Mathf.Max(0,distance-.005f);
@@ -515,7 +484,7 @@ public class CampusTutorial : MonoBehaviour
             if (hit.collider.transform.IsChildOf(hand.transform)) continue;
             reason = "Ray blocked by " + hit.collider.name; return false;
         }
-        reason = rectangleHit ? "Button hit (UI rectangle)" : "Button hit (physical mesh)"; return true;
+        reason = rectangleHit ? "Button hit (UI rectangle)" : "Button hit (board-local face)"; return true;
     }
     bool TryStart(HandInteractor hand,float trigger,string side) {
         bool hit = AimsAtButton(hand,trigger,out string reason);
@@ -537,7 +506,8 @@ public class CampusTutorial : MonoBehaviour
                 }
                 pendingLeft = pendingRight = false;
                 leftHovered = rightHovered = false;
-                ClearWelcomeInteraction();
+                ClearStartControllerHints();
+                SetStartHover(Time.unscaledTime < startPreviewUntil);
                 return;
             }
             if (campusMenu && campusMenu.IsOpen) {
