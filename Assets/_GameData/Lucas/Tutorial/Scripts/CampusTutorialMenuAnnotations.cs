@@ -27,7 +27,7 @@ public sealed class CampusTutorialMenuAnnotations : MonoBehaviour
         public readonly List<Image> halos = new List<Image>();
     }
     readonly Dictionary<string,SpeakingHighlight> highlights = new Dictionary<string,SpeakingHighlight>();
-    static readonly Color Invisible = new Color(1f,.88f,.28f,0f);
+    static readonly Color Invisible = new Color(1f,.94f,.54f,0f);
 
     // Called from the tutorial's LateUpdate with the clip that is actually playing.
     // No independent timer, no animation on text, and no interaction with real menu buttons.
@@ -36,8 +36,8 @@ public sealed class CampusTutorialMenuAnnotations : MonoBehaviour
         float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*5.5f);
         foreach(var pair in highlights) {
             bool active=pair.Key==clipName;
-            Color accent=active ? Color.Lerp(new Color(1f,.82f,.18f,1f),new Color(1f,.96f,.63f,1f),pulse) : Cream;
-            Color halo=active ? new Color(1f,.87f,.28f,Mathf.Lerp(.24f,.48f,pulse)) : Invisible;
+            Color accent=active ? Color.Lerp(CampusTutorial.Gold,new Color(1f,.98f,.76f,1f),pulse) : Cream;
+            Color halo=active ? new Color(1f,.94f,.54f,Mathf.Lerp(.24f,.48f,pulse)) : Invisible;
             foreach(var im in pair.Value.accents) if(im) im.color=accent;
             foreach(var im in pair.Value.halos) if(im) im.color=halo;
         }

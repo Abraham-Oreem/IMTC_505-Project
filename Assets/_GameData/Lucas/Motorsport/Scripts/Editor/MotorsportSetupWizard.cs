@@ -120,6 +120,7 @@ public static class MotorsportSetupWizard
         selectorSO.FindProperty("club").objectReferenceValue = booth.GetComponent<MotorsportClub>();
         selectorSO.FindProperty("playerCamera").objectReferenceValue = camera;
         selectorSO.FindProperty("controllerRayOrigin").objectReferenceValue = rightRayOrigin;
+        selectorSO.FindProperty("requireTriggerToHover").boolValue = true;
         selectorSO.ApplyModifiedProperties();
 
         SerializedObject panelSO = new SerializedObject(panel);

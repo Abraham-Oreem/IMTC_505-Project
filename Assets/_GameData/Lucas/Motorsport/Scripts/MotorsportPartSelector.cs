@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Motorsport-only static-part selection. Does not modify HandInteractor,
 /// IGrabbable, ClubBase or the shared InputManager.
-/// Hold right Trigger for the existing ray, then press right A to select.
+/// Hold right Trigger and press right Grip to select; press Grip again to close.
 /// Editor: hover with the mouse in Game view and left-click.
 /// </summary>
 public sealed class MotorsportPartSelector : MonoBehaviour
@@ -23,8 +23,14 @@ public sealed class MotorsportPartSelector : MonoBehaviour
     [SerializeField] private float maxDistance = 8f;
     [SerializeField] private LayerMask raycastLayers = ~0;
     [SerializeField] private bool requireTriggerToHover = true;
-    [Tooltip("Disable this when you want to restrict the exhibit to a started Club.")]
-    [SerializeField] private bool allowBeforeClubActive = true;
+    private MotorsportCockpitController cockpit;
+    private MotorsportExhibitControls exhibitControls;
+    private HandInteractor rightHand;
+    private InputManager input;
+    private bool selectionPending;
+    public bool IsInfoOpen => infoPanel != null && infoPanel.IsVisible;
+    private bool CanExplore => isActiveAndEnabled &&
+        (club == null || club.CanInteract) && (cockpit == null || !cockpit.IsSeated);
 
     [Header("Visuals")]
     [SerializeField, Range(0.05f, 1f)] private float otherPartsAlpha = 0.22f;
@@ -44,9 +50,9 @@ public sealed class MotorsportPartSelector : MonoBehaviour
     [Header("UI sound effects (assign three WAV clips)")]
     [Tooltip("Plays once when the pointing ray first enters a new car part.")]
     [SerializeField] private AudioClip partHoverSound;
-    [Tooltip("Plays once when A opens a part's Introduction.")]
+    [Tooltip("Plays once when right Grip opens a part's Introduction.")]
     [SerializeField] private AudioClip introOpenSound;
-    [Tooltip("Plays once when B closes a part's Introduction.")]
+    [Tooltip("Plays once when right Grip closes a part's Introduction.")]
     [SerializeField] private AudioClip introCloseSound;
     [Tooltip("Dedicated 2D sound source. Leave empty to auto-create one at runtime.")]
     [SerializeField] private AudioSource uiSoundSource;
@@ -107,6 +113,8 @@ public sealed class MotorsportPartSelector : MonoBehaviour
         if (parts == null || parts.Length == 0)
             parts = GetComponentsInChildren<MotorsportPart>(true);
         if (club == null) club = GetComponent<MotorsportClub>();
+        cockpit = GetComponent<MotorsportCockpitController>();
+        exhibitControls = GetComponent<MotorsportExhibitControls>();
         if (infoPanel == null) infoPanel = GetComponentInChildren<MotorsportPartInfoPanel>(true);
         if (playerCamera == null) playerCamera = Camera.main;
         if (parts != null)
@@ -118,42 +126,92 @@ public sealed class MotorsportPartSelector : MonoBehaviour
                 }
     }
 
-    private void Start()
+    private void Start() => TrySubscribe();
+    private void OnEnable() => TrySubscribe();
+
+    private void TrySubscribe()
     {
-        if (GameManager.Instance == null || GameManager.Instance.VRInput == null)
-        {
-            Debug.LogWarning("Motorsport: VR input is unavailable. Editor mouse testing still works.");
+        if (subscribed || GameManager.Instance == null || GameManager.Instance.VRInput == null)
             return;
-        }
-        InputManager input = GameManager.Instance.VRInput;
+        input = GameManager.Instance.VRInput;
         input.RightTriggerPressed += OnRightTriggerPressed;
         input.RightTriggerReleased += OnRightTriggerReleased;
-        input.RightPrimaryPressed += SelectHovered;
-        input.RightSecondaryPressed += CloseInfo;
+        input.RightGripPressed += OnRightGripPressed;
+        rightTriggerHeld = input.RightTrigger >= 0.5f;
         subscribed = true;
-
-        if (controllerRayOrigin == null)
+        foreach (HandInteractor hand in FindObjectsByType<HandInteractor>(FindObjectsSortMode.None))
         {
-            HandInteractor[] hands = FindObjectsByType<HandInteractor>(FindObjectsSortMode.None);
-            foreach (HandInteractor hand in hands)
-                if (hand.Hand == Hand.Right)
-                {
-                    // Read-only fallback for Prefab instances: teammate's rayOrigin
-                    // is private, but we can use the same Transform at runtime.
-                    FieldInfo field = typeof(HandInteractor).GetField("rayOrigin",
-                        BindingFlags.NonPublic | BindingFlags.Instance);
-                    controllerRayOrigin = field != null ? field.GetValue(hand) as Transform : null;
-                    if (controllerRayOrigin == null) controllerRayOrigin = hand.transform;
-                    break;
-                }
+            if (hand.Hand != Hand.Right) continue;
+            rightHand = hand;
+            if (controllerRayOrigin == null)
+            {
+                FieldInfo field = typeof(HandInteractor).GetField("rayOrigin",
+                    BindingFlags.NonPublic | BindingFlags.Instance);
+                controllerRayOrigin = field != null ? field.GetValue(hand) as Transform : null;
+                if (controllerRayOrigin == null) controllerRayOrigin = hand.transform;
+            }
+            break;
         }
-        if (controllerRayOrigin == null)
-            Debug.LogWarning("Motorsport: assign Controller Ray Origin from the right HandInteractor in Inspector.");
+    }
+
+    private void OnRightGripPressed()
+    {
+        if (!CanExplore) return;
+        // A new Grip press closes an open introduction, regardless of Trigger.
+        // Return immediately so this same press cannot reopen the panel.
+        if (IsInfoOpen)
+        {
+            selectionPending = false;
+            CloseInfo();
+            return;
+        }
+        // Opening still requires Trigger; releasing Grip does not close it.
+        if (rightTriggerHeld) selectionPending = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!selectionPending) return;
+        selectionPending = false;
+        // Wait until all shared Grip listeners have run; never select while
+        // the right hand has grabbed an unrelated object.
+        if (!CanExplore || IsInfoOpen || !rightTriggerHeld || controllerRayOrigin == null ||
+            (rightHand != null && rightHand.IsHoldingSomething)) return;
+        MotorsportPart next = FindHit(new Ray(controllerRayOrigin.position, -controllerRayOrigin.forward));
+        if (next == hoverSuppressedPart) return;
+        ApplyHover(next);
+        SelectHovered();
+    }
+
+    public void ResetSelection()
+    {
+        selectionPending = false;
+        if (infoPanel != null) infoPanel.Hide();
+        hovered = selected = visualFocus = hoverSuppressedPart = null;
+        RestoreNormalAppearance();
     }
 
     private void Update()
     {
-        if (!allowBeforeClubActive && (club == null || club.State != ClubState.Active))
+        if (!subscribed) TrySubscribe();
+        if (!CanExplore)
+        {
+            // Keep an open introduction during a temporary menu overlay.
+            // Close it when leaving the booth or entering the cockpit.
+            if (club != null && club.IsMenuOpen) { selectionPending = false; return; }
+            if (IsInfoOpen || visualFocus != null || hovered != null || selectionPending)
+                ResetSelection();
+            return;
+        }
+        if (IsInfoOpen)
+        {
+#if UNITY_EDITOR
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                CloseInfo();
+#endif
+            return;
+        }
+        if (rightHand != null && rightHand.IsHoldingSomething)
         {
             ApplyHover(null);
             return;
@@ -173,8 +231,6 @@ public sealed class MotorsportPartSelector : MonoBehaviour
                     ApplyHover(next);
                     SelectHovered();
                 }
-                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-                    CloseInfo();
             }
         }
         else
@@ -201,10 +257,12 @@ public sealed class MotorsportPartSelector : MonoBehaviour
 
     private MotorsportPart FindHit(Ray ray)
     {
+        if (exhibitControls != null && (exhibitControls.OwnsTrigger || exhibitControls.IsControlRay(ray))) return null;
         int count = Physics.RaycastNonAlloc(ray, hits, maxDistance, raycastLayers,
                                             QueryTriggerInteraction.Ignore);
         float bestDistance = float.PositiveInfinity;
         float frontWingDistance = float.PositiveInfinity;
+        float grabbableDistance = float.PositiveInfinity;
         MotorsportPart bestPart = null;
         MotorsportPart frontWing = null;
         Collider bestCollider = null;
@@ -217,7 +275,12 @@ public sealed class MotorsportPartSelector : MonoBehaviour
             Collider collider = hits[i].collider;
             if (collider == null) continue;
             MotorsportPart candidate = collider.GetComponentInParent<MotorsportPart>();
-            if (!IsConfiguredPart(candidate)) continue;
+            if (!IsConfiguredPart(candidate))
+            {
+                if (collider.GetComponentInParent<IGrabbable>() != null)
+                    grabbableDistance = Mathf.Min(grabbableDistance, hits[i].distance);
+                continue;
+            }
 
             float distance = hits[i].distance;
             if (distance < bestDistance)
@@ -244,6 +307,8 @@ public sealed class MotorsportPartSelector : MonoBehaviour
             bestPart = frontWing;
             bestCollider = frontWingCollider;
         }
+        if (grabbableDistance < bestDistance || (bestPart == frontWing && grabbableDistance < frontWingDistance))
+        { bestPart = null; bestCollider = null; }
         lastHoverCollider = bestCollider;
         return bestPart;
     }
@@ -286,7 +351,7 @@ public sealed class MotorsportPartSelector : MonoBehaviour
 
     private void SelectHovered()
     {
-        if (hovered == null || infoPanel == null) return;
+        if (!CanExplore || IsInfoOpen || hovered == null || infoPanel == null) return;
         selected = hovered;
         if (logSelectionsToConsole)
             Debug.Log("Motorsport hit: " + selected.PartId +
@@ -302,7 +367,7 @@ public sealed class MotorsportPartSelector : MonoBehaviour
 
     private void CloseInfo()
     {
-        if (infoPanel == null || !infoPanel.IsVisible) return;
+        if (!CanExplore || infoPanel == null || !infoPanel.IsVisible) return;
 
         // Without this suppression, ApplyHover(hovered) (or the very next
         // Update) would immediately re-highlight the same selected part.
@@ -314,6 +379,7 @@ public sealed class MotorsportPartSelector : MonoBehaviour
         hovered = null;
         visualFocus = null;
         RestoreNormalAppearance();
+        if (club != null) club.RegisterPartClosed();
     }
 
     private void RestoreNormalAppearance()
@@ -349,26 +415,22 @@ public sealed class MotorsportPartSelector : MonoBehaviour
     private void OnRightTriggerReleased()
     {
         rightTriggerHeld = false;
+        selectionPending = false;
         hoverSuppressedPart = null;
-        ApplyHover(null);
+        if (CanExplore && !IsInfoOpen) ApplyHover(null);
     }
 
     private void OnDisable()
     {
-        if (subscribed && GameManager.Instance != null && GameManager.Instance.VRInput != null)
+        if (subscribed && input != null)
         {
-            InputManager input = GameManager.Instance.VRInput;
             input.RightTriggerPressed -= OnRightTriggerPressed;
             input.RightTriggerReleased -= OnRightTriggerReleased;
-            input.RightPrimaryPressed -= SelectHovered;
-            input.RightSecondaryPressed -= CloseInfo;
+            input.RightGripPressed -= OnRightGripPressed;
         }
         subscribed = false;
-        hovered = null;
-        selected = null;
-        hoverSuppressedPart = null;
-        if (infoPanel != null) infoPanel.Hide();
-        RestoreNormalAppearance();
-        visualFocus = null;
+        input = null;
+        rightTriggerHeld = false;
+        ResetSelection();
     }
 }

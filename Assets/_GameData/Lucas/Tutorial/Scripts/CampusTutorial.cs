@@ -8,7 +8,7 @@ using UnityEngine.Events;
 [DefaultExecutionOrder(600)]
 public class CampusTutorial : MonoBehaviour
 {
-    enum Stage { Idle, Right, Left, Teleport, Arrived, FiveClubs, RevealClubs, RetractClubs, ClubInstructions, OpenMenu, MenuLesson, Complete }
+    enum Stage { Idle, Teleport, Arrived, FiveClubs, RevealClubs, RetractClubs, ClubInstructions, OpenMenu, MenuLesson, Complete }
     [Header("Prefab references")]
     public GameObject welcomeBoard;
     public BoxCollider startHitbox;
@@ -32,6 +32,21 @@ public class CampusTutorial : MonoBehaviour
     [Min(.2f)] public float clubBeaconHaloWidth = .95f;
     [Min(.0022f)] public float clubBillboardScale = .0045f;
     [Min(.1f)] public float clubRetractDuration = .85f;
+    [Header("Welcome board interaction")]
+    [Tooltip("Show the Start Button controller hints only on the first visit to this scene in this game session.")]
+    public bool showStartControllerHints = true;
+    [Min(.1f)] public float startHintRadius = 3f;
+    [Tooltip("Optional center for the hint range. Defaults to the Start Button position.")]
+    public Transform startHintAnchor;
+    public Hand startHintHand = Hand.Right;
+    [Tooltip("Wait for the original controller hint to fade out before showing the next. Default fade-out takes 0.5 seconds.")]
+    [Min(.5f)] public float startHintSwitchDelay = .55f;
+    [Tooltip("Mesh Renderer of the physical gold StartButton under CampusWelcomeSections. Never assign the transparent StartTutorialButton UI.")]
+    public Renderer startButtonRenderer;
+    [Range(1f,2f)] public float startHoverBrightness = 1.25f;
+    [HideInInspector] public float startHoverEmission = .45f; // legacy serialized value
+    [Tooltip("Color of the physical button while aimed at; independent of scene lighting.")]
+    public Color startHoverColor = new Color(1f, .89f, .49f, 1f);
     [Header("Start button haptics")]
     [Range(0,1)] public float hoverHapticAmplitude = .16f;
     [Min(.01f)] public float hoverHapticDuration = .045f;
@@ -41,7 +56,8 @@ public class CampusTutorial : MonoBehaviour
     [Range(.1f,.9f)] public float gripThreshold = .55f;
     [Range(.1f,.9f)] public float triggerThreshold = .35f;
     public bool debugInteraction = true;
-    public float turnDegrees = 15f;
+    // Retain the legacy serialized setting for older scene/prefab instances.
+    [HideInInspector] public float turnDegrees = 15f;
     public float targetRadius = .75f;
     [Header("Ground guide (yellow dashes)")]
     [Min(.05f)] public float dashLength = .28f;
@@ -53,6 +69,13 @@ public class CampusTutorial : MonoBehaviour
     public float hudFollowSpeed = 8f;
     private Sprite roundedSprite;
     private Texture2D roundedTexture;
+    private Sprite hudBorderSprite;
+    private Texture2D hudBorderTexture;
+    [Header("Tutorial HUD style")]
+    [Range(1f, 12f)] public float hudBorderWidth = 4f;
+    ControllerHints activeControllerHint;
+    ControllerButton activeHintButton;
+    Stage activeHintStage = Stage.Idle;
     [TextArea] public string finalHint = "Visit every club and complete its activity.\nExplore in any order.";
     public AudioSource feedbackAudio;
     [Header("Tutorial voice")]
@@ -64,7 +87,25 @@ public class CampusTutorial : MonoBehaviour
     // the current application / Play Mode session, not across game launches.
     static readonly HashSet<string> welcomedScenes = new HashSet<string>();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetWelcomeHistory() { welcomedScenes.Clear(); }
+    static void ResetWelcomeHistory() { welcomedScenes.Clear(); startHintScenes.Clear(); }
+    // Independent of voice settings, so muted narration never changes first-visit behavior.
+    static readonly HashSet<string> startHintScenes = new HashSet<string>();
+    bool firstStartHintVisit, startHintConsumed;
+    ControllerHints startHintOwner;
+    Renderer highlightedStartRenderer;
+    ControllerButton startHintButton;
+    bool startHintShowing;
+    float startHintNextShowTime;
+    Material[] startOriginalMaterials, startHighlightMaterials;
+    MaterialPropertyBlock startOriginalBlock;
+    MaterialPropertyBlock[] startOriginalSlotBlocks;
+    bool startHoverApplied;
+    bool warnedMissingStartRenderer;
+    static readonly int StartHighlightColor = Shader.PropertyToID("_HoverColor");
+    Shader startHoverShader;
+    bool warnedMissingStartShader;
+    bool leftAimLogged, rightAimLogged;
+    bool leftAimResult, rightAimResult;
     void PlayVoice(params string[] clips) {
         if (!enableNarration) { StopVoice(); return; }
         if (!narration) narration = GetComponent<CampusTutorialVoice>();
@@ -83,7 +124,6 @@ public class CampusTutorial : MonoBehaviour
     const int MaxDashes = 160;
     LineRenderer core, halo, wave;
     Material ringMaterial;
-    float lastYaw, turnTotal;
     Vector3 target, lastRigPosition;
     bool rigMoved, pendingLeft, pendingRight, pendingExit;
     bool hooked;
@@ -98,12 +138,12 @@ public class CampusTutorial : MonoBehaviour
     CampusTutorialMenuAnnotations menuAnnotations;
     PlayerLocomotion lockedPlayer;
     // Bright yellow is reserved for tutorial headings and physical button names.
-    internal static readonly Color Gold = new Color32(255,224,71,255);
+    internal static readonly Color Gold = new Color32(255,240,138,255);
     internal static string HighlightButtons(string value) {
         if (string.IsNullOrEmpty(value)) return value;
         return System.Text.RegularExpressions.Regex.Replace(value,
             @"\b(?:Menu button|(?<=Press )Menu|Menu(?=:)|B|Trigger|Grip)\b",
-            match => "<color=#FFE047>" + match.Value + "</color>",
+            match => "<color=#FFF08A>" + match.Value + "</color>",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     }
     static T ReadField<T>(object obj, string name, T fallback = default(T)) {
@@ -118,11 +158,23 @@ public class CampusTutorial : MonoBehaviour
         if (Mathf.Approximately(hudHeight, .43f)) hudHeight = .34f;
         if (finalHint == "Explore the campus, visit every club, and complete its activity.\nYou can visit the clubs in any order.")
             finalHint = "Visit every club and complete its activity.\nExplore in any order.";
-        Resolve(); if (!campusMenu) campusMenu=FindFirstObjectByType<CampusMenu>(); CreateHUD();
+        Resolve(); if (!campusMenu) campusMenu=FindFirstObjectByType<CampusMenu>(); RefreshWelcomeCopy(); CreateHUD();
+        var scene = gameObject.scene;
+        string sceneKey = string.IsNullOrEmpty(scene.path) ? scene.name : scene.path;
+        firstStartHintVisit = startHintScenes.Add(sceneKey);
         if (enableNarration && playWelcomeOnSceneStart && stage == Stage.Idle && welcomeBoard && welcomeBoard.activeInHierarchy) {
-            var scene = gameObject.scene;
-            string sceneKey = string.IsNullOrEmpty(scene.path) ? scene.name : scene.path;
             if (welcomedScenes.Add(sceneKey)) StartCoroutine(PlayWelcomeAfterReveal());
+        }
+    }
+    // Update only the stock wording on the existing scene instance; retain custom board layout.
+    void RefreshWelcomeCopy() {
+        if (!welcomeBoard) return;
+        foreach (var text in welcomeBoard.GetComponentsInChildren<TMP_Text>(true)) {
+            if (text.text != null)
+                text.text = text.text.Replace("New to VR? Start the tutorial below.",
+                    "Let's review how to move around before exploring.")
+                    .Replace("Let's review the controls before exploring.",
+                    "Let's review how to move around before exploring.");
         }
     }
     System.Collections.IEnumerator PlayWelcomeAfterReveal() {
@@ -167,10 +219,12 @@ public class CampusTutorial : MonoBehaviour
     }
     void LeftGrip() { leftGripButton = true; if (stage == Stage.Idle) pendingLeft = true; }
     void RightGrip() { rightGripButton = true; if (stage == Stage.Idle) pendingRight = true; }
+    bool CanAdvanceWithB() {
+        return stage == Stage.Arrived || stage == Stage.FiveClubs ||
+            (stage == Stage.RevealClubs && revealReady) || stage == Stage.ClubInstructions || stage == Stage.Complete;
+    }
     void ExitPressed() {
-        if (stage == Stage.Arrived || stage == Stage.FiveClubs ||
-            (stage == Stage.RevealClubs && revealReady) || stage == Stage.ClubInstructions || stage == Stage.Complete)
-            pendingExit = true;
+        if (CanAdvanceWithB()) pendingExit = true;
     }
     void LeftRelease() { leftGripButton = false; }
     void RightRelease() { rightGripButton = false; }
@@ -185,6 +239,8 @@ public class CampusTutorial : MonoBehaviour
         leftGripLast = rightGripLast = false;
     }
     void OnDisable() {
+        ClearWelcomeInteraction();
+        ClearControllerHint();
         StopVoice();
         UnbindInput();
         HideTarget(); ClearClubReveal(); ReleaseBriefing();
@@ -193,18 +249,225 @@ public class CampusTutorial : MonoBehaviour
         leftHovered = rightHovered = false;
     }
     void OnDestroy() {
+        ClearWelcomeInteraction();
+        ClearControllerHint();
         StopVoice();
         UnbindInput();
         if (ringMaterial) Destroy(ringMaterial);
         if (roundedSprite) Destroy(roundedSprite);
         if (roundedTexture) Destroy(roundedTexture);
+        if (hudBorderSprite) Destroy(hudBorderSprite);
+        if (hudBorderTexture) Destroy(hudBorderTexture);
+    }
+    Vector3 StartHintCenter() {
+        if (startHintAnchor) return startHintAnchor.position;
+        if (startButton) return startButton.transform.position;
+        return welcomeBoard ? welcomeBoard.transform.position : transform.position;
+    }
+    void OnDrawGizmosSelected() {
+        if (!showStartControllerHints) return;
+        Gizmos.color = Gold;
+        Gizmos.DrawWireSphere(StartHintCenter(), Mathf.Max(.1f,startHintRadius));
+    }
+    void SyncStartControllerHints(bool hoverL, bool hoverR) {
+        bool eligible = showStartControllerHints && firstStartHintVisit && !startHintConsumed
+            && stage == Stage.Idle && head && welcomeBoard && welcomeBoard.activeInHierarchy
+            && startButton && startButton.isActiveAndEnabled && startButton.IsInteractable()
+            && Vector3.Distance(head.position, StartHintCenter()) <= Mathf.Max(.1f,startHintRadius)
+            && (!campusMenu || !campusMenu.IsOpen);
+        if (!eligible) { ClearStartControllerHints(); return; }
+        // Default to the configured teaching hand. If either hand actually aims
+        // at the button, move the Grip instruction to that same hand.
+        Hand hand = startHintHand;
+        if (hoverL && hoverR) hand = startHintHand;
+        else if (hoverL) hand = Hand.Left;
+        else if (hoverR) hand = Hand.Right;
+        ControllerButton next = (hoverL || hoverR) ? ControllerButton.Grip : ControllerButton.Trigger;
+        var owner = ControllerHints.For(hand);
+        if (!owner || !owner.isActiveAndEnabled) { ClearStartControllerHints(); return; }
+        if (startHintShowing && (startHintOwner != owner || startHintButton != next))
+            ClearStartControllerHints();
+        if (startHintShowing && owner.IsShowing(next)) return;
+        // Use the existing public Hide API and let its fade-out finish before
+        // showing the next instruction. Never modify the shared hint system.
+        if (Time.unscaledTime < startHintNextShowTime) return;
+        if (next == ControllerButton.Trigger)
+            owner.Show(next, "Hold Trigger to aim at Start Tutorial.", "Aim", null, false);
+        else
+            owner.Show(next, "Press Grip while aiming to start.", "Select", null, false);
+        startHintOwner = owner;
+        startHintButton = next;
+        startHintShowing = owner.IsShowing(next);
+    }
+    void ClearStartControllerHints() {
+        if (startHintOwner && startHintShowing) {
+            startHintOwner.Hide(startHintButton);
+            startHintNextShowTime = Time.unscaledTime + Mathf.Max(.5f, startHintSwitchDelay);
+        }
+        startHintOwner = null;
+        startHintShowing = false;
+    }
+    void ClearWelcomeInteraction() {
+        ClearStartControllerHints();
+        startPreviewUntil = 0f;
+        SetStartHover(false);
+    }
+    // Only the physical OBJ mesh is a visual target. The transparent UI Button
+    // continues to be the hit-test target and is never recolored.
+    bool IsPhysicalBoardRenderer(Renderer renderer) {
+        return renderer && welcomeBoard && renderer is MeshRenderer
+            && renderer.transform.IsChildOf(welcomeBoard.transform)
+            && (!startButton || !renderer.transform.IsChildOf(startButton.transform))
+            && !renderer.GetComponentInParent<Canvas>();
+    }
+    static bool IsStartMeshName(string name) {
+        if (string.IsNullOrEmpty(name)) return false;
+        name = name.Trim();
+        if (string.Equals(name, "StartButton", System.StringComparison.OrdinalIgnoreCase)) return true;
+        if (!name.StartsWith("StartButton", System.StringComparison.OrdinalIgnoreCase)) return false;
+        string suffix = name.Substring("StartButton".Length).Trim(' ', '_', '.', '-', '(', ')');
+        return int.TryParse(suffix, out _);
+    }
+    bool MatchesPhysicalStartShape(Renderer renderer) {
+        // Source OBJ: x = +/-0.38, y = 0.876..1.026, depth = 0.023 m.
+        // Compare the oriented mesh bounds in board space, not its world AABB.
+        if (!IsPhysicalBoardRenderer(renderer)) return false;
+        var mf = renderer.GetComponent<MeshFilter>();
+        if (!mf || !mf.sharedMesh) return false;
+        Bounds bounds = mf.sharedMesh.bounds;
+        Matrix4x4 toBoard = welcomeBoard.transform.worldToLocalMatrix * renderer.localToWorldMatrix;
+        Vector3 min = new Vector3(float.PositiveInfinity,float.PositiveInfinity,float.PositiveInfinity);
+        Vector3 max = -min;
+        for (int i = 0; i < 8; i++) {
+            Vector3 corner = bounds.center + Vector3.Scale(bounds.extents,
+                new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+            Vector3 point = toBoard.MultiplyPoint3x4(corner);
+            min = Vector3.Min(min,point); max = Vector3.Max(max,point);
+        }
+        Vector3 size = max-min, center = (min+max)*.5f;
+        return Mathf.Abs(size.x-.76f)<.045f && Mathf.Abs(size.y-.15f)<.025f
+            && Mathf.Abs(size.z-.023f)<.025f && Mathf.Abs(center.x)<.045f
+            && Mathf.Abs(center.y-.951f)<.055f && Mathf.Abs(Mathf.Abs(center.z)-.0835f)<.045f;
+    }
+    bool IsNamedStartMesh(Renderer renderer) {
+        if (!IsPhysicalBoardRenderer(renderer)) return false;
+        var mf = renderer.GetComponent<MeshFilter>();
+        return IsStartMeshName(renderer.gameObject.name) ||
+            (mf && mf.sharedMesh && IsStartMeshName(mf.sharedMesh.name));
+    }
+    Renderer ResolveStartRenderer() {
+        if (IsNamedStartMesh(startButtonRenderer) || MatchesPhysicalStartShape(startButtonRenderer)) return startButtonRenderer;
+        if (!welcomeBoard) return null;
+        Renderer shapeMatch = null;
+        int shapeCount = 0;
+        foreach (var renderer in welcomeBoard.GetComponentsInChildren<MeshRenderer>(true)) {
+            if (IsNamedStartMesh(renderer)) { startButtonRenderer = renderer; return renderer; }
+            if (MatchesPhysicalStartShape(renderer)) { shapeMatch = renderer; shapeCount++; }
+        }
+        // Never recolor the whole board or the separate letter meshes.
+        if (shapeCount == 1) { startButtonRenderer = shapeMatch; return shapeMatch; }
+        return null;
+    }
+    [ContextMenu("Debug/Preview Start Button Highlight (Play Mode)")]
+    void PreviewStartButtonHighlight() {
+        if (!Application.isPlaying) { Debug.Log("[Campus Tutorial] Enter Play Mode first.",this); return; }
+        StartCoroutine(PreviewStartButtonRoutine());
+    }
+    float startPreviewUntil;
+    System.Collections.IEnumerator PreviewStartButtonRoutine() {
+        startPreviewUntil = Time.unscaledTime + 3f;
+        SetStartHover(true);
+        yield return new WaitForSecondsRealtime(3f);
+        startPreviewUntil = 0f;
+        if (!leftHovered && !rightHovered) SetStartHover(false);
+    }
+    void LogStartAim(Hand hand, float trigger, bool hit, string reason, ref bool logged, ref bool lastHit) {
+        if (trigger < triggerThreshold) { logged = false; return; }
+        if (debugInteraction && (!logged || lastHit != hit))
+            Debug.Log("[Campus Tutorial] Start aim " + hand + ": " + reason,this);
+        logged = true; lastHit = hit;
+    }
+    void SetStartHover(bool hovered) {
+        if (!hovered) {
+            if (highlightedStartRenderer && startOriginalMaterials != null) {
+                highlightedStartRenderer.sharedMaterials = startOriginalMaterials;
+                highlightedStartRenderer.SetPropertyBlock(startOriginalBlock != null && !startOriginalBlock.isEmpty ? startOriginalBlock : null);
+                if (startOriginalSlotBlocks != null)
+                    for (int i = 0; i < startOriginalSlotBlocks.Length; i++)
+                        highlightedStartRenderer.SetPropertyBlock(!startOriginalSlotBlocks[i].isEmpty ? startOriginalSlotBlocks[i] : null, i);
+            }
+            if (startHighlightMaterials != null)
+                foreach (var material in startHighlightMaterials)
+                    if (material) Destroy(material);
+            startOriginalMaterials = startHighlightMaterials = null;
+            startOriginalBlock = null;
+            startOriginalSlotBlocks = null;
+            highlightedStartRenderer = null;
+            startHoverApplied = false;
+            return;
+        }
+        if (startHoverApplied && highlightedStartRenderer) return;
+        if (startHoverApplied) SetStartHover(false);
+        var renderer = ResolveStartRenderer();
+        if (renderer && renderer.sharedMaterials.Length > 0) {
+            // Dedicated opaque unlit shader, loaded from Resources so it is included
+            // in the headset build. No dependency on imported Gold material keywords.
+            if (!startHoverShader) startHoverShader = Resources.Load<Shader>("CampusStartButtonHover");
+            if (!startHoverShader || !startHoverShader.isSupported) {
+                if (!warnedMissingStartShader) {
+                    warnedMissingStartShader = true;
+                    Debug.LogError("[Campus Tutorial] CampusStartButtonHover shader missing or unsupported. Install the shader in Lucas/Tutorial/Resources.",this);
+                }
+                return;
+            }
+            var originals = renderer.sharedMaterials;
+            var highlighted = new Material[originals.Length];
+            Color brighter = startHoverColor;
+            float boost = Mathf.Max(1f, startHoverBrightness) / 1.25f;
+            brighter.r *= boost; brighter.g *= boost; brighter.b *= boost;
+            brighter.a = 1f;
+            for (int i = 0; i < originals.Length; i++) {
+                var material = new Material(startHoverShader);
+                material.name = "Campus Start Button Hover (Runtime)";
+                material.SetColor(StartHighlightColor, brighter);
+                highlighted[i] = material;
+            }
+            bool supported = true;
+            if (supported) {
+                // Preserve renderer and per-material overrides. Temporarily remove
+                // them so they cannot mask the new material's hover appearance.
+                startOriginalBlock = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(startOriginalBlock);
+                startOriginalSlotBlocks = new MaterialPropertyBlock[originals.Length];
+                for (int i = 0; i < originals.Length; i++) {
+                    var block = new MaterialPropertyBlock();
+                    renderer.GetPropertyBlock(block, i);
+                    startOriginalSlotBlocks[i] = block;
+                    renderer.SetPropertyBlock(null, i);
+                }
+                renderer.SetPropertyBlock(null);
+                startOriginalMaterials = originals;
+                startHighlightMaterials = highlighted;
+                renderer.sharedMaterials = highlighted;
+                highlightedStartRenderer = renderer;
+                startHoverApplied = true;
+                if (debugInteraction) Debug.Log("[Campus Tutorial] Start hover ON: " + renderer.name + " / shader=" + startHoverShader.name, renderer);
+                return;
+            }
+            foreach (var material in highlighted) if (material) Destroy(material);
+        }
+        if (!warnedMissingStartRenderer) {
+            warnedMissingStartRenderer = true;
+            Debug.LogWarning("[Campus Tutorial] Physical StartButton mesh or supported material not found. Assign its Mesh Renderer to Start Button Renderer. Transparent UI remains unchanged.", this);
+        }
     }
     bool AimsAtButton(HandInteractor hand, float trigger, out string reason) {
         reason = "";
+        if (!startButton || !startButton.isActiveAndEnabled || !startButton.IsInteractable()) { reason = "Button unavailable"; return false; }
         if (!hand || !hand.isActiveAndEnabled) { reason = "No active HandInteractor"; return false; }
         if (trigger < triggerThreshold) { reason = "Trigger below threshold: " + trigger.ToString("F2"); return false; }
         if (hand.IsHoldingSomething) { reason = "Hand is holding an object"; return false; }
-        var origin = ReadField<Transform>(hand,"rayOrigin");
+        var origin = hand.RayOrigin;
         if (!origin) {
             foreach (var child in hand.GetComponentsInChildren<Transform>(true))
                 if (child.name == "UniversalController") { origin = child; break; }
@@ -216,14 +479,28 @@ public class CampusTutorial : MonoBehaviour
         LayerMask layers = ReadField<LayerMask>(hand,"rayLayers",(LayerMask)~0);
         var rect = startButton ? startButton.GetComponent<RectTransform>() : null;
         if (!rect || !rect.gameObject.activeInHierarchy) { reason = "StartTutorialButton missing or inactive"; return false; }
-        // Intersect the button's live rectangle in local coordinates, not a baked collider.
+        // Prefer the live transparent click rectangle. If it is offset from the
+        // imported mesh, also accept the physical button's oriented mesh bounds.
         var plane = new Plane(rect.forward,rect.position);
         float distance;
-        if (!plane.Raycast(ray,out distance) || distance > length) { reason = "Ray does not reach button plane"; return false; }
-        var local = rect.InverseTransformPoint(ray.GetPoint(distance));
-        var bounds = rect.rect;
-        if (!bounds.Contains(new Vector2(local.x,local.y))) {
-            reason = "Ray misses button rectangle: local " + local.ToString("F1"); return false;
+        bool rectangleHit = plane.Raycast(ray,out distance) && distance <= length;
+        if (rectangleHit) {
+            var local = rect.InverseTransformPoint(ray.GetPoint(distance));
+            rectangleHit = rect.rect.Contains(new Vector2(local.x,local.y));
+        }
+        if (!rectangleHit) {
+            var physical = ResolveStartRenderer();
+            var filter = physical ? physical.GetComponent<MeshFilter>() : null;
+            if (!filter || !filter.sharedMesh) { reason = "Ray misses UI rectangle; no physical mesh resolved"; return false; }
+            Matrix4x4 inverse = physical.worldToLocalMatrix;
+            Vector3 localDirection = inverse.MultiplyVector(ray.direction);
+            float factor = localDirection.magnitude;
+            if (factor < .00001f || !filter.sharedMesh.bounds.IntersectRay(
+                    new Ray(inverse.MultiplyPoint3x4(ray.origin),localDirection/factor),out float localDistance)) {
+                reason = "Ray misses UI rectangle and physical StartButton"; return false;
+            }
+            distance = localDistance/factor;
+            if (distance > length) { reason = "Physical StartButton beyond ray length"; return false; }
         }
         // The model can overlap the transparent button overlay; ignore only this board and hand.
         float rayDistance=Mathf.Max(0,distance-.005f);
@@ -238,7 +515,7 @@ public class CampusTutorial : MonoBehaviour
             if (hit.collider.transform.IsChildOf(hand.transform)) continue;
             reason = "Ray blocked by " + hit.collider.name; return false;
         }
-        reason = "Button hit"; return true;
+        reason = rectangleHit ? "Button hit (UI rectangle)" : "Button hit (physical mesh)"; return true;
     }
     bool TryStart(HandInteractor hand,float trigger,string side) {
         bool hit = AimsAtButton(hand,trigger,out string reason);
@@ -252,6 +529,7 @@ public class CampusTutorial : MonoBehaviour
     void LateUpdate() {
         if (!hooked || !locomotion || !head || !leftHand || !rightHand || !startButton) Resolve();
         if (stage == Stage.Idle) {
+            ClearControllerHint();
             if (input == null || (!leftHand && !rightHand) || !startButton || !locomotion || !head) {
                 if (!warnedMissing && debugInteraction) {
                     warnedMissing = true;
@@ -259,20 +537,26 @@ public class CampusTutorial : MonoBehaviour
                 }
                 pendingLeft = pendingRight = false;
                 leftHovered = rightHovered = false;
+                ClearWelcomeInteraction();
                 return;
             }
             if (campusMenu && campusMenu.IsOpen) {
+                ClearWelcomeInteraction();
                 leftHovered = rightHovered = false;
                 pendingLeft = pendingRight = false;
                 leftGripLast = leftGripButton || input.LeftGrip >= gripThreshold;
                 rightGripLast = rightGripButton || input.RightGrip >= gripThreshold;
                 return;
             }
-            bool hoverL = AimsAtButton(leftHand,input.LeftTrigger,out _);
-            bool hoverR = AimsAtButton(rightHand,input.RightTrigger,out _);
+            bool hoverL = AimsAtButton(leftHand,input.LeftTrigger,out string leftReason);
+            bool hoverR = AimsAtButton(rightHand,input.RightTrigger,out string rightReason);
+            LogStartAim(Hand.Left,input.LeftTrigger,hoverL,leftReason,ref leftAimLogged,ref leftAimResult);
+            LogStartAim(Hand.Right,input.RightTrigger,hoverR,rightReason,ref rightAimLogged,ref rightAimResult);
             if (hoverL && !leftHovered && leftHand) leftHand.SendHaptic(hoverHapticAmplitude,hoverHapticDuration);
             if (hoverR && !rightHovered && rightHand) rightHand.SendHaptic(hoverHapticAmplitude,hoverHapticDuration);
             leftHovered=hoverL; rightHovered=hoverR;
+            SetStartHover(hoverL || hoverR || Time.unscaledTime < startPreviewUntil);
+            SyncStartControllerHints(hoverL, hoverR);
             bool left = leftGripButton || input.LeftGrip >= gripThreshold;
             bool right = rightGripButton || input.RightGrip >= gripThreshold;
             bool leftEdge = !leftGripLast && (left || pendingLeft);
@@ -285,17 +569,9 @@ public class CampusTutorial : MonoBehaviour
         }
         if (pendingExit) { pendingExit = false; AdvanceBriefing(); if (stage == Stage.Idle) return; }
         UpdateBriefing();
+        SyncControllerHint();
         if (!locomotion || !head) return;
-        if (stage == Stage.Right || stage == Stage.Left) {
-            float yaw = locomotion.transform.eulerAngles.y;
-            float delta = Mathf.DeltaAngle(lastYaw,yaw); lastYaw = yaw;
-            turnTotal = Mathf.Max(0,turnTotal + (stage == Stage.Right ? delta : -delta));
-            if (turnTotal >= turnDegrees) {
-                Feedback();
-                if (stage == Stage.Right) { stage = Stage.Left; turnTotal = 0; SetHint("2 / 3   Turn Left", "Move the right thumbstick\nleft once."); PlayVoice("turn_left"); }
-                else StartTeleportStage();
-            }
-        } else if (stage == Stage.Teleport) {
+        if (stage == Stage.Teleport) {
             Vector3 rigDelta = locomotion.transform.position-lastRigPosition; rigDelta.y = 0;
             // A teleport changes the rig position, unlike physical room-scale walking.
             if (rigDelta.magnitude > .20f) rigMoved = true;
@@ -330,13 +606,15 @@ public class CampusTutorial : MonoBehaviour
         if (!campusMenu || !campusMenu.isActiveAndEnabled) campusMenu = FindFirstObjectByType<CampusMenu>();
         if (!locomotion || !head) { Debug.LogWarning("Campus Tutorial: PlayerLocomotion/head missing.",this); return; }
         if (!hud) CreateHUD();
+        startHintConsumed = true;
+        ClearWelcomeInteraction();
         pendingExit = pendingLeft = pendingRight = false;
         rigMoved = false;
         HideTarget();
-        stage = Stage.Right; lastYaw = locomotion.transform.eulerAngles.y; turnTotal = 0;
-        SetHint("1 / 3   Turn Right", "Move the right thumbstick\nright once.");
-        PlayVoice("turn_right");
-        if (debugInteraction) Debug.Log("[Campus Tutorial] Started: Turn Right",this);
+        // Turning was already taught in the Initial Room. Start at teleport review.
+        StartTeleportStage();
+        SyncControllerHint();
+        if (debugInteraction) Debug.Log("[Campus Tutorial] Started: " + stage,this);
         leftHovered = rightHovered = false;
         if (feedbackAudio && feedbackAudio.clip) feedbackAudio.Play();
     }
@@ -353,7 +631,7 @@ public class CampusTutorial : MonoBehaviour
         }
         stage = Stage.Teleport; rigMoved = false; lastRigPosition = locomotion.transform.position;
         CreateRing(); UpdateGuide();
-        SetHint("3 / 3   Teleport", "Push the right thumbstick forward.\nAim at the yellow circle and release.");
+        SetHint("Movement Review", "Push the right thumbstick forward,\naim at the yellow circle and release.");
         PlayVoice("teleport");
     }
     bool GroundAt(Vector3 p, LayerMask layers, float slope, out Vector3 point) {
@@ -413,7 +691,7 @@ public class CampusTutorial : MonoBehaviour
                 }
                 stage=Stage.OpenMenu;
                 campusMenu.SetTutorialGuide(true,true); menuGuideOwned=true;
-                SetHint("Open the Menu", "Press the Menu button\non your LEFT controller.");
+                SetHint("Open the Menu", "To navigate the campus, press the\nMenu button on your left controller.");
                 PlayVoice("Open_the_Menu");
                 Feedback(); break;
             case Stage.Complete: ExitTutorial(); break;
@@ -475,6 +753,7 @@ public class CampusTutorial : MonoBehaviour
     }
     public void ExitTutorial() {
         if (stage != Stage.Complete) return;
+        ClearControllerHint();
         StopVoice();
         if (hud) hud.SetActive(false);
         bool finished = movementLocked;
@@ -483,10 +762,55 @@ public class CampusTutorial : MonoBehaviour
         leftGripLast = leftGripButton || (input != null && input.LeftGrip >= gripThreshold);
         rightGripLast = rightGripButton || (input != null && input.RightGrip >= gripThreshold);
         leftHovered=rightHovered=false;
-        rigMoved = false; turnTotal = 0;
+        rigMoved = false;
         stage = Stage.Idle;
         if (finished) onTutorialCompleted?.Invoke();
         if (debugInteraction) Debug.Log("[Campus Tutorial] Exited. Ready to start again.", this);
+    }
+    // Reuse the exact controller overlay already installed on both hands in
+    // CoutyardMain and Initial Room. No new controller models or input actions.
+    void SyncControllerHint() {
+        Hand hand;
+        ControllerButton button;
+        string title, instruction;
+        switch (stage) {
+            case Stage.Teleport:
+                hand = Hand.Right; button = ControllerButton.Thumbstick;
+                title = "Teleport"; instruction = "Push forward, aim at the circle and release."; break;
+            case Stage.OpenMenu:
+                hand = Hand.Left; button = ControllerButton.Menu;
+                title = "Open Menu"; instruction = "Press the Menu button."; break;
+            case Stage.MenuLesson:
+                hand = Hand.Left; button = ControllerButton.Menu;
+                title = "Close Menu"; instruction = "Press Menu again to close."; break;
+            default:
+                // Keep B blue only when the same gate that accepts B is open.
+                // In particular, do not hint B while clubs are still revealing
+                // or retracting, and switch to Menu when that lesson begins.
+                if (!CanAdvanceWithB()) { ClearControllerHint(); return; }
+                hand = Hand.Right; button = ControllerButton.B;
+                if (stage == Stage.Complete) {
+                    title = "Continue"; instruction = "Press B to continue exploring.";
+                } else {
+                    title = "Continue"; instruction = "Press B to continue.";
+                }
+                break;
+        }
+        var owner = ControllerHints.For(hand);
+        if (activeControllerHint && activeControllerHint == owner && activeHintStage == stage) return;
+        ClearControllerHint();
+        if (!owner || !owner.isActiveAndEnabled) return;
+        // Keep the hint visible until the actual tutorial stage succeeds,
+        // rather than hiding on an arbitrary stick movement or button press.
+        owner.Show(button, instruction, title, null, false);
+        activeControllerHint = owner;
+        activeHintButton = button;
+        activeHintStage = stage;
+    }
+    void ClearControllerHint() {
+        if (activeControllerHint) activeControllerHint.Hide(activeHintButton);
+        activeControllerHint = null;
+        activeHintStage = Stage.Idle;
     }
     void Feedback() { if (feedbackAudio && feedbackAudio.clip) feedbackAudio.Play(); if (rightHand) rightHand.SendHaptic(.25f,.08f); }
     void SetHint(string title,string body,string footer = "") {
@@ -522,6 +846,25 @@ public class CampusTutorial : MonoBehaviour
         roundedSprite=Sprite.Create(roundedTexture,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect,new Vector4(30,30,30,30));
         return roundedSprite;
     }
+    Sprite MakeHUDBorderSprite() {
+        const int n=128; const float radius=28f;
+        float width=Mathf.Clamp(hudBorderWidth,1f,12f);
+        hudBorderTexture=new Texture2D(n,n,TextureFormat.RGBA32,false);
+        hudBorderTexture.wrapMode=TextureWrapMode.Clamp;
+        hudBorderTexture.filterMode=FilterMode.Bilinear;
+        var pixels=new Color32[n*n];
+        for(int y=0;y<n;y++) for(int x=0;x<n;x++) {
+            float dx=Mathf.Abs(x+.5f-n*.5f)-(n*.5f-radius);
+            float dy=Mathf.Abs(y+.5f-n*.5f)-(n*.5f-radius);
+            float d=Mathf.Sqrt(Mathf.Max(dx,0)*Mathf.Max(dx,0)+Mathf.Max(dy,0)*Mathf.Max(dy,0))
+                +Mathf.Min(Mathf.Max(dx,dy),0)-radius;
+            float a=Mathf.Clamp01(.5f-d)-Mathf.Clamp01(.5f-d-width);
+            pixels[y*n+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(a)*255));
+        }
+        hudBorderTexture.SetPixels32(pixels); hudBorderTexture.Apply();
+        hudBorderSprite=Sprite.Create(hudBorderTexture,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect,new Vector4(30,30,30,30));
+        return hudBorderSprite;
+    }
     void CreateHUD() {
         if (hud) return;
         hud = new GameObject("TutorialHUD",typeof(RectTransform),typeof(Canvas));
@@ -531,6 +874,10 @@ public class CampusTutorial : MonoBehaviour
         var panel=new GameObject("Background",typeof(RectTransform),typeof(Image)); panel.transform.SetParent(hud.transform,false);
         var pr=panel.GetComponent<RectTransform>(); pr.anchorMin=Vector2.zero; pr.anchorMax=Vector2.one; pr.offsetMin=pr.offsetMax=Vector2.zero;
         var image=panel.GetComponent<Image>(); image.sprite=MakeRoundedSprite(); image.type=Image.Type.Sliced; image.pixelsPerUnitMultiplier=1f; image.color=new Color(.035f,.10f,.17f,.94f); image.raycastTarget=false;
+        var border=new GameObject("White rounded border",typeof(RectTransform),typeof(Image));
+        border.transform.SetParent(hud.transform,false);
+        var br=border.GetComponent<RectTransform>(); br.anchorMin=Vector2.zero; br.anchorMax=Vector2.one; br.offsetMin=br.offsetMax=Vector2.zero;
+        var rim=border.GetComponent<Image>(); rim.sprite=MakeHUDBorderSprite(); rim.type=Image.Type.Sliced; rim.pixelsPerUnitMultiplier=1f; rim.color=Color.white; rim.raycastTarget=false;
         hudTitle=Text("Title",new Vector2(0,117),new Vector2(900,92),58,Gold);
         hudBody=Text("Content",new Vector2(0,-43),new Vector2(900,217),46,Color.white);
         hudFooter=Text("ExitHint",new Vector2(0,-133),new Vector2(900,62),40,Color.white);
@@ -614,15 +961,15 @@ public class CampusTutorial : MonoBehaviour
             c.SetPosition(0,p); c.SetPosition(1,q);
             h.SetPosition(0,p-Vector3.up*.005f); h.SetPosition(1,q-Vector3.up*.005f);
             c.widthMultiplier = dashWidth; h.widthMultiplier = dashWidth*3.5f;
-            c.startColor=c.endColor=new Color(1f,.86f,.14f,.9f+.1f*pulse);
-            h.startColor=h.endColor=new Color(1f,.73f,.04f,.12f+.10f*pulse);
+            c.startColor=c.endColor=new Color(1f,.9412f,.5412f,.9f+.1f*pulse);
+            h.startColor=h.endColor=new Color(1f,.88f,.42f,.12f+.10f*pulse);
         }
     }
     void AnimateRing() {
         if (!ring) return;
         float t=Mathf.Repeat(Time.unscaledTime*.8f,1f); float p=.5f+.5f*Mathf.Sin(Time.unscaledTime*5f);
-        Draw(core,targetRadius*(.94f+.06f*p),new Color(1f,.85f,.12f,1f));
-        Draw(halo,targetRadius,new Color(1f,.72f,.03f,.14f+.12f*p));
-        Draw(wave,targetRadius*Mathf.Lerp(.58f,1.32f,t),new Color(1f,.85f,.13f,1f-t));
+        Draw(core,targetRadius*(.94f+.06f*p),Gold);
+        Draw(halo,targetRadius,new Color(1f,.88f,.42f,.14f+.12f*p));
+        Draw(wave,targetRadius*Mathf.Lerp(.58f,1.32f,t),new Color(Gold.r,Gold.g,Gold.b,1f-t));
     }
 }

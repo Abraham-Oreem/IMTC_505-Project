@@ -6,7 +6,7 @@ using TMPro;
 
 /// <summary>
 /// Quest 2 stationary cockpit experience for the existing UBCO Motorsport booth.
-/// RIGHT GRIP enters/exits. B also exits. While seated: right trigger = throttle,
+/// A enters/exits. While seated: right trigger = throttle,
 /// left trigger = brake. No vehicle motion or additional XR camera is created.
 /// Uses the existing Abraham GameManager/InputManager without modifying them.
 /// </summary>
@@ -30,7 +30,6 @@ public class MotorsportCockpitController : MonoBehaviour
     [SerializeField] private bool allowEnterFromAnywhere = false;
     [Tooltip("Editor: press E to enter, Esc to exit, R for throttle, F for brake.")]
     [SerializeField] private bool keyboardTestingInEditor = true;
-    [SerializeField] private bool allowBToExit = true;
 
     [Header("Illustrative Engine RPM (not real MK4 specifications)")]
     [SerializeField, Min(0)] private float idleRpm = 900f;
@@ -41,6 +40,8 @@ public class MotorsportCockpitController : MonoBehaviour
     public bool IsSeated { get; private set; }
 
     private InputManager vrInput;
+    private MotorsportClub club;
+    private MotorsportPartSelector selector;
     private Vector3 previousOriginPosition;
     private Quaternion previousOriginRotation;
     private float rpm;
@@ -50,6 +51,8 @@ public class MotorsportCockpitController : MonoBehaviour
 
     private void Awake()
     {
+        club = GetComponent<MotorsportClub>();
+        selector = GetComponent<MotorsportPartSelector>();
         // Both cockpit UIs must be hidden before the player enters the car.
         if (dashboard != null) dashboard.gameObject.SetActive(false);
         if (enterPrompt != null) enterPrompt.SetActive(false);
@@ -94,8 +97,7 @@ public class MotorsportCockpitController : MonoBehaviour
         if (isSubscribed || GameManager.Instance == null || GameManager.Instance.VRInput == null)
             return;
         vrInput = GameManager.Instance.VRInput;
-        vrInput.RightGripPressed += ToggleSeat;
-        vrInput.RightSecondaryPressed += ExitViaB;
+        vrInput.RightPrimaryPressed += ToggleSeat;
         isSubscribed = true;
     }
 
@@ -105,8 +107,7 @@ public class MotorsportCockpitController : MonoBehaviour
         if (!isSubscribed) return;
         if (vrInput != null)
         {
-            vrInput.RightGripPressed -= ToggleSeat;
-            vrInput.RightSecondaryPressed -= ExitViaB;
+            vrInput.RightPrimaryPressed -= ToggleSeat;
         }
         isSubscribed = false;
         vrInput = null;
@@ -143,39 +144,31 @@ public class MotorsportCockpitController : MonoBehaviour
 
     private void ToggleSeat()
     {
+        if (club != null && club.IsMenuOpen) return;
         if (IsSeated) ExitCar();
         else EnterCar();
     }
 
-    private void ExitViaB()
+    private bool CanEnter()
     {
-        if (allowBToExit && IsSeated) ExitCar();
+        if (!isActiveAndEnabled || (club != null && !club.CanInteract) ||
+            (selector != null && selector.IsInfoOpen) ||
+            (partInfoPanel != null && partInfoPanel.IsVisible)) return false;
+        if (playerCamera == null || driverSeatPoint == null || xrOrigin == null || dashboard == null || playerLocomotion == null) return false;
+        return allowEnterFromAnywhere ||
+            Vector3.Distance(playerCamera.transform.position, driverSeatPoint.position) <= enterRangeMeters;
     }
 
     public void EnterCar()
     {
-        if (IsSeated) return;
-        if (xrOrigin == null || playerCamera == null || driverSeatPoint == null || dashboard == null)
-        {
-            Debug.LogWarning("Motorsport Cockpit: missing XR Origin, Main Camera, DriverSeatPoint, or Dashboard reference.");
-            return;
-        }
-
-        bool ignoreDistance = allowEnterFromAnywhere;
-#if UNITY_EDITOR
-        ignoreDistance |= keyboardTestingInEditor;
-#endif
-        if (!ignoreDistance && Vector3.Distance(playerCamera.transform.position, driverSeatPoint.position) > enterRangeMeters)
-        {
-            Debug.Log("Motorsport Cockpit: move nearer to the car, then press RIGHT GRIP to sit down.");
-            return;
-        }
+        if (IsSeated || !CanEnter()) return;
 
         previousOriginPosition = xrOrigin.position;
         previousOriginRotation = xrOrigin.rotation;
 
         // Avoid active teleport aiming and accidental part-selection while seated.
         if (playerLocomotion != null) playerLocomotion.DisableMovement();
+        if (selector != null) selector.ResetSelection();
         if (partInfoPanel != null) partInfoPanel.Hide();
         SaveAndDisableCarPartColliders();
         SaveAndHideRayLines();
@@ -192,7 +185,7 @@ public class MotorsportCockpitController : MonoBehaviour
         if (enterPrompt != null) enterPrompt.SetActive(true);
         dashboard.SetReadings(0f, 0f, rpm, idleRpm, maximumRpm);
         IsSeated = true;
-        Debug.Log("Motorsport Cockpit: seated. RIGHT trigger=throttle, LEFT trigger=brake. RIGHT GRIP or B=exit.");
+        Debug.Log("Motorsport Cockpit: seated. RIGHT trigger=throttle, LEFT trigger=brake. A=exit.");
     }
 
     public void ExitCar()
