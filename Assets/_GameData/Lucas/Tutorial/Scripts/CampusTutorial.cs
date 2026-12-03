@@ -69,6 +69,12 @@ public class CampusTutorial : MonoBehaviour
     [Min(.6f)] public float hudDistance = 1.2f;
     public float hudHeight = .34f;
     public float hudFollowSpeed = 8f;
+    [Tooltip("Maximum up/down tilt toward the player's eyes. Zero keeps the HUD upright.")]
+    [Range(0f,45f)] public float hudMaxTiltDegrees = 25f;
+    [Tooltip("Extra height for the compact club progress HUD, above the normal HUD position.")]
+    [Range(0f,.5f)] public float clubProgressHeightOffset = .18f;
+    [Tooltip("Maximum tilt of the elevated club name panels toward the player's eyes.")]
+    [Range(0f,45f)] public float clubLabelMaxTiltDegrees = 30f;
     private Sprite roundedSprite;
     private Texture2D roundedTexture;
     private Sprite hudBorderSprite;
@@ -117,6 +123,7 @@ public class CampusTutorial : MonoBehaviour
     InputManager input;
     TMP_Text hudTitle, hudBody, hudFooter;
     GameObject hud, ring, guide;
+    bool compactClubProgress;
     readonly List<LineRenderer> dashCores = new List<LineRenderer>();
     readonly List<LineRenderer> dashHalos = new List<LineRenderer>();
     const int MaxDashes = 160;
@@ -557,17 +564,20 @@ public class CampusTutorial : MonoBehaviour
                 if (menuRect) {
                     menuRect.GetWorldCorners(menuCorners);
                     Vector3 top = (menuCorners[1]+menuCorners[2])*.5f;
-                    hud.transform.SetPositionAndRotation(top + menuRect.up*.245f, menuRect.rotation);
+                    Vector3 menuHintPosition = top + menuRect.up*.245f;
+                    hud.transform.SetPositionAndRotation(menuHintPosition,
+                        FaceViewer(menuHintPosition, head.position, menuRect.forward, hudMaxTiltDegrees));
                     return;
                 }
             }
             Vector3 forward = head.forward; forward.y = 0;
             if (forward.sqrMagnitude < .001f) forward = Vector3.forward;
             forward.Normalize();
-            Vector3 desired = head.position + forward*hudDistance + Vector3.up*hudHeight;
+            Vector3 desired = DesiredHUDPosition(forward);
             float blend = 1f-Mathf.Exp(-Mathf.Max(.1f,hudFollowSpeed)*Time.unscaledDeltaTime);
             hud.transform.position = Vector3.Lerp(hud.transform.position,desired,blend);
-            hud.transform.rotation = Quaternion.Slerp(hud.transform.rotation,Quaternion.LookRotation(forward,Vector3.up),blend);
+            hud.transform.rotation = Quaternion.Slerp(hud.transform.rotation,
+                FaceViewer(hud.transform.position, head.position, forward, hudMaxTiltDegrees),blend);
         }
     }
     public void BeginTutorial() {
@@ -642,8 +652,9 @@ public class CampusTutorial : MonoBehaviour
             case Stage.FiveClubs:
                 stage=Stage.RevealClubs; revealReady=false; lastRevealedCount=-1;
                 if (!clubReveal) clubReveal=gameObject.AddComponent<CampusTutorialClubReveal>();
+                clubReveal.LabelMaxTiltDegrees = clubLabelMaxTiltDegrees;
                 clubReveal.Begin(campusMenu,head,MakeRoundedSpriteIfNeeded(),clubRevealInterval,clubBeaconHeight,clubBeaconWidth,clubBeaconHaloWidth,clubBillboardScale,iceCreamBeaconHeight,clubFocusAngle,clubFocusDwell);
-                SetHint("Find the Clubs", "Look around slowly.\nFace each club to reveal its marker.", "0 / "+clubReveal.Count+" clubs revealed");
+                SetClubProgress(0,clubReveal.Count);
                 PlayVoice("find_club");
                 Feedback(); break;
             case Stage.RevealClubs:
@@ -674,12 +685,14 @@ public class CampusTutorial : MonoBehaviour
             int discovered=clubReveal.RevealedCount;
             if (clubReveal.RevealFinished) {
                 revealReady=true;
-                SetHint("Find the Clubs", clubReveal.Count>0 ? "All "+clubReveal.Count+" available clubs revealed.\nLook around to see their markers." : "Club markers are not configured.\nYou can still explore the campus.", "Press B to continue.");
+                SetClubProgress(discovered,clubReveal.Count);
+                // The existing B controller hint supplies the continue instruction;
+                // do not expand the progress HUD or cover the final beacon.
                 // This is only a HUD update within the same lesson. Let find_club
                 // finish naturally; B advances to how_to_play and replaces it.
             } else if (discovered!=lastRevealedCount) {
                 lastRevealedCount=discovered;
-                SetHint("Find the Clubs", "Look around slowly.\nFace each club to reveal its marker.", discovered+" / "+clubReveal.Count+" clubs revealed");
+                SetClubProgress(discovered,clubReveal.Count);
             }
         }
         // Ignore B during the short retract transition; movement remains locked.
@@ -783,7 +796,43 @@ public class CampusTutorial : MonoBehaviour
         activeHintStage = Stage.Idle;
     }
     void Feedback() { if (feedbackAudio && feedbackAudio.clip) feedbackAudio.Play(); if (rightHand) rightHand.SendHaptic(.25f,.08f); }
+    // World-space Canvas fronts face along local -Z, so +Z points away
+    // from the viewer. Preserve upright text and limit vertical inclination.
+    internal static Quaternion FaceViewer(Vector3 position, Vector3 viewer, Vector3 fallbackForward, float maxTilt) {
+        Vector3 away = position-viewer;
+        Vector3 flat = Vector3.ProjectOnPlane(away,Vector3.up);
+        float horizontal = flat.magnitude;
+        if (horizontal < .001f) flat = Vector3.ProjectOnPlane(fallbackForward,Vector3.up);
+        if (flat.sqrMagnitude < .000001f) flat = Vector3.forward;
+        float limit = Mathf.Clamp(maxTilt,0f,45f);
+        float angle = Mathf.Clamp(Mathf.Atan2(away.y,Mathf.Max(horizontal,.001f))*Mathf.Rad2Deg,-limit,limit)*Mathf.Deg2Rad;
+        return Quaternion.LookRotation(flat.normalized*Mathf.Cos(angle)+Vector3.up*Mathf.Sin(angle),Vector3.up);
+    }
+    Vector3 DesiredHUDPosition(Vector3 forward) {
+        float height = hudHeight + (compactClubProgress ? clubProgressHeightOffset : 0f);
+        return head.position+forward*hudDistance+Vector3.up*height;
+    }
+    void SetClubProgress(int discovered,int total) {
+        compactClubProgress = true;
+        hud.GetComponent<RectTransform>().sizeDelta = new Vector2(520,92);
+        hudTitle.gameObject.SetActive(false);
+        hudBody.gameObject.SetActive(false);
+        hudFooter.rectTransform.anchoredPosition = Vector2.zero;
+        hudFooter.rectTransform.sizeDelta = new Vector2(480,62);
+        hudFooter.color = Gold;
+        hudFooter.text = discovered+" / "+total+" clubs revealed";
+        hudFooter.gameObject.SetActive(true);
+        ShowHUD();
+    }
     void SetHint(string title,string body,string footer = "") {
+        // Restore the original full-size layout for every other tutorial stage.
+        compactClubProgress = false;
+        hud.GetComponent<RectTransform>().sizeDelta = new Vector2(1000,390);
+        hudTitle.gameObject.SetActive(true);
+        hudBody.gameObject.SetActive(true);
+        hudFooter.rectTransform.anchoredPosition = new Vector2(0,-133);
+        hudFooter.rectTransform.sizeDelta = new Vector2(900,62);
+        hudFooter.color = Color.white;
         hudTitle.text=title; hudBody.text=HighlightButtons(body); hudFooter.text=HighlightButtons(footer);
         bool hasFooter = !string.IsNullOrEmpty(footer);
         hudFooter.gameObject.SetActive(hasFooter);
@@ -792,11 +841,14 @@ public class CampusTutorial : MonoBehaviour
         bodyRect.sizeDelta = new Vector2(900,hasFooter ? 165 : 217);
         hudBody.lineSpacing = stage == Stage.MenuLesson ? 4 : 12;
         hudBody.paragraphSpacing = stage == Stage.MenuLesson ? 2 : 8;
+        ShowHUD();
+    }
+    void ShowHUD() {
         if (!hud.activeSelf && head) {
             Vector3 forward=Vector3.ProjectOnPlane(head.forward,Vector3.up).normalized;
             if (forward.sqrMagnitude<.001f) forward=Vector3.forward;
-            hud.transform.position=head.position+forward*hudDistance+Vector3.up*hudHeight;
-            hud.transform.rotation=Quaternion.LookRotation(forward,Vector3.up);
+            Vector3 position=DesiredHUDPosition(forward);
+            hud.transform.SetPositionAndRotation(position,FaceViewer(position,head.position,forward,hudMaxTiltDegrees));
         }
         hud.SetActive(true);
     }
