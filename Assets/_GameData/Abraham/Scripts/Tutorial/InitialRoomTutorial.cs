@@ -62,7 +62,6 @@ public class InitialRoomTutorial : MonoBehaviour
     [SerializeField] private int ringSegments = 64;
 
     [Header("Book")]
-    [SerializeField] private float aimTriggerThreshold = 0.55f;
     [SerializeField] private float photoAimDistance = 3.5f;
 
     private Transform head;
@@ -345,23 +344,23 @@ public class InitialRoomTutorial : MonoBehaviour
         }
 
         HandInteractor aiming = null;
-        if (IsAimingAtPhoto(rightHand, book, input.RightTrigger)) aiming = rightHand;
-        else if (IsAimingAtPhoto(leftHand, book, input.LeftTrigger)) aiming = leftHand;
+        if (IsAimingAtPhoto(rightHand, book)) aiming = rightHand;
+        else if (IsAimingAtPhoto(leftHand, book)) aiming = leftHand;
 
         if (aiming == null)
         {
-            SetHint(Hand.Right, ControllerButton.Trigger,
-                "Hold Trigger and point at the campus photo", "Aim at the Photo");
+            SetHint(Hand.Right, ControllerButton.Grip,
+                "Point at the campus photo and hold Grip", "Aim at the Photo");
             return;
         }
 
         SetHint(aiming.Hand, ControllerButton.Grip,
-            "Keep aiming and press Grip to step into the campus", "Enter the Campus");
+            "Keep pointing and hold Grip to step into the campus", "Enter the Campus");
     }
 
-    private bool IsAimingAtPhoto(HandInteractor hand, UBCOJournalVRController book, float trigger)
+    private bool IsAimingAtPhoto(HandInteractor hand, UBCOJournalVRController book)
     {
-        if (hand == null || book.campusPhotoClickArea == null || trigger < aimTriggerThreshold) return false;
+        if (hand == null || book.campusPhotoClickArea == null) return false;
         Ray ray = new Ray(hand.RayOrigin.position, hand.RayDirection);
         return book.campusPhotoClickArea.Raycast(ray, out RaycastHit _, photoAimDistance);
     }

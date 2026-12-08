@@ -94,6 +94,18 @@ public class TableTennisClub : ClubBase
 
     protected override bool MusicStartsWithChallenge => true;
 
+    protected override bool LocksPlayer => false;
+
+    protected override int[] CaptureProgress() => new[] { returns, misses, bestRally };
+
+    protected override void RestoreProgress(int[] values)
+    {
+        if (values.Length > 0) returns = values[0];
+        if (values.Length > 1) misses = values[1];
+        if (values.Length > 2) bestRally = values[2];
+        rally = 0;
+    }
+
     protected override bool CheckCompletion() => returns >= returnsToWin;
 
     protected override void Complete()
@@ -255,6 +267,7 @@ public class TableTennisClub : ClubBase
     {
         if (!ShouldPlay || !ballLive) return;
 
+        if (!HasInteracted) MarkInteracted();
         returns++;
         rally++;
         bestRally = Mathf.Max(bestRally, rally);

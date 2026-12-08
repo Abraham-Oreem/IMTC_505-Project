@@ -4,7 +4,7 @@ using UnityEngine;
 /// UBCO Journal Book, using Abraham's shared VR input system.
 /// The book stays fixed on the desk (not grabbable).
 /// Grip near a free page edge: physically bend and turn the page.
-/// Hold Trigger to aim at the photo; press Grip to enter the photo dive.
+/// Point at the photo and press Grip to enter the photo dive.
 /// This script deliberately does NOT read UnityEngine.XR.InputDevices,
 /// does NOT alter HandInteractor, and does NOT implement a second XR rig.
 /// </summary>
@@ -200,12 +200,9 @@ public sealed class UBCOJournalVRController : MonoBehaviour
         bool leftGrip = _leftGripButton || _input.LeftGrip >= gripThreshold;
         bool rightGrip = _rightGripButton || _input.RightGrip >= gripThreshold;
 
-        // Trigger only aims. Grip alone still grabs the book or turns pages.
-        // The same hand must hold Trigger while its ray hits the PHOTO, then
-        // press Grip to enter. Consume only that specific Grip press.
         bool photoVisibleNow = IsPhotoVisible();
-        bool leftAimingPhoto = photoVisibleNow && _input.LeftTrigger >= 0.55f && RayHitsPhoto(_leftRayOrigin);
-        bool rightAimingPhoto = photoVisibleNow && _input.RightTrigger >= 0.55f && RayHitsPhoto(_rightRayOrigin);
+        bool leftAimingPhoto = photoVisibleNow && RayHitsPhoto(_leftRayOrigin);
+        bool rightAimingPhoto = photoVisibleNow && RayHitsPhoto(_rightRayOrigin);
 
         bool entering = false;
         if (leftGrip && !_leftGripLast)

@@ -30,6 +30,8 @@ public class MotorsportClub : ClubBase
     /// </summary>
     public void RegisterPartViewed(string partId)
     {
+        if (!HasInteracted) MarkInteracted();
+
         if (state != ClubState.Active || string.IsNullOrWhiteSpace(partId))
             return;
 

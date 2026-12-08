@@ -13,6 +13,7 @@ public class HandInteractor : MonoBehaviour
     [SerializeField] private float rayLength = 10f;
     [SerializeField] private float rayWidth = 0.005f;
     [SerializeField] private LayerMask rayLayers = ~0;
+    [SerializeField] private bool alwaysShowRay = true;
 
     [Header("Throw")]
     [SerializeField] private int velocityFrames = 6;
@@ -38,7 +39,8 @@ public class HandInteractor : MonoBehaviour
         rayLine.endWidth = rayWidth;
         rayLine.startColor = Color.white;
         rayLine.endColor = Color.white;
-        rayLine.enabled = false;
+        isPointing = alwaysShowRay;
+        rayLine.enabled = alwaysShowRay;
     }
 
     private void Start()
@@ -88,6 +90,7 @@ public class HandInteractor : MonoBehaviour
 
         if (isPointing && held == null)
         {
+            if (!rayLine.enabled) rayLine.enabled = true;
             UpdateRay();
         }
     }
@@ -144,6 +147,7 @@ public class HandInteractor : MonoBehaviour
 
     private void StopPointing()
     {
+        if (alwaysShowRay) return;
         isPointing = false;
         rayLine.enabled = false;
         SetTarget(null, null);

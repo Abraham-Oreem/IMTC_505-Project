@@ -30,7 +30,14 @@ public class CornholeClub : ClubBase
             if (bag == null) continue;
             bag.Respawned += OnBagRespawned;
             bag.HitFloor += OnBagHitFloor;
+            GrabbableObject grab = bag.GetComponent<GrabbableObject>();
+            if (grab != null) grab.Released += OnBagReleased;
         }
+    }
+
+    private void OnBagReleased(Vector3 velocity)
+    {
+        if (!HasInteracted) MarkInteracted();
     }
 
     protected override void OnDestroy()
@@ -45,12 +52,18 @@ public class CornholeClub : ClubBase
             if (bag == null) continue;
             bag.Respawned -= OnBagRespawned;
             bag.HitFloor -= OnBagHitFloor;
+            GrabbableObject grab = bag.GetComponent<GrabbableObject>();
+            if (grab != null) grab.Released -= OnBagReleased;
         }
     }
 
-    protected override void OnActivityAccepted()
+    protected override bool LocksPlayer => false;
+
+    protected override int[] CaptureProgress() => new[] { score };
+
+    protected override void RestoreProgress(int[] values)
     {
-        base.OnActivityAccepted();
+        if (values.Length > 0) score = values[0];
     }
 
     protected override void StartActivity()
