@@ -88,11 +88,44 @@ public class HandInteractor : MonoBehaviour
         Vector3 localPosition = playSpace.InverseTransformPoint(transform.position);
         tracker.Track(localPosition, Time.deltaTime);
 
-        if (isPointing && held == null)
+        if (held != null) return;
+
+        if (isPointing && !IsRaySuppressed())
         {
             if (!rayLine.enabled) rayLine.enabled = true;
             UpdateRay();
         }
+        else if (rayLine.enabled)
+        {
+            rayLine.enabled = false;
+            SetTarget(null, null);
+        }
+    }
+
+    private static readonly System.Collections.Generic.List<HandInteractor> allHands =
+        new System.Collections.Generic.List<HandInteractor>();
+
+    private void OnEnable()
+    {
+        if (!allHands.Contains(this)) allHands.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        allHands.Remove(this);
+    }
+
+    private bool IsRaySuppressed()
+    {
+        if (hand == Hand.Right && GameManager.Instance != null &&
+            GameManager.Instance.player != null && GameManager.Instance.player.IsTeleportRayVisible)
+            return true;
+
+        foreach (HandInteractor other in allHands)
+            if (other != null && other.held is ArcheryBow)
+                return true;
+
+        return false;
     }
 
     public bool IsHoldingSomething => held != null;

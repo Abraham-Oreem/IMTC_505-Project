@@ -73,17 +73,6 @@ public class ArcheryClub : ClubBase
         }
     }
 
-    protected override void OnPlayerExitZone()
-    {
-        base.OnPlayerExitZone();
-
-        if (bow == null) return;
-
-        if (bow.IsHeld && AudioManager.Instance != null)
-            AudioManager.Instance.PlayOneShot(SoundID.ItemReturn);
-
-        bow.ReturnToRack();
-    }
 
     protected override string GetCompletionBody()
     {

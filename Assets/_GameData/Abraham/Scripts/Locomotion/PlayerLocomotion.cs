@@ -53,6 +53,8 @@ public class PlayerLocomotion : MonoBehaviour, ITunnelingVignetteProvider
     private bool canTeleport = true;
     private bool canTurn = true;
 
+    public bool IsTeleportRayVisible => teleportLine != null && teleportLine.enabled;
+
     private void Start()
     {
         arcPoints = new Vector3[arcSegments + 1];
