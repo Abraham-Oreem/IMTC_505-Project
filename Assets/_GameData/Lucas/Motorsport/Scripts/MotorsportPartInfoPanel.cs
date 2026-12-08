@@ -11,7 +11,7 @@ public sealed class MotorsportPartInfoPanel : MonoBehaviour
 {
     [Header("Panel CENTER in headset viewport (0 = left/bottom, 1 = right/top)")]
     [SerializeField] private Camera playerCamera;
-    [SerializeField] private Vector2 viewportPosition = new Vector2(0.64f, 0.66f);
+    [SerializeField] private Vector2 viewportPosition = new Vector2(0.57f, 0.61f);
     [SerializeField, Range(0.8f, 3.0f)] private float distanceFromHead = 1.50f;
     [SerializeField, Range(1f, 25f)] private float followSpeed = 12f;
 
@@ -20,10 +20,15 @@ public sealed class MotorsportPartInfoPanel : MonoBehaviour
     private TMP_Text bodyText;
     private Image image;
     private bool isVisible;
+    private Texture2D roundedTexture;
+    private Sprite roundedSprite;
     public bool IsVisible => isVisible;
 
     private void Awake()
     {
+        // Migrate the centre placement serialized by the previous movable-panel patch.
+        if (viewportPosition == new Vector2(0.5f, 0.53f))
+            viewportPosition = new Vector2(0.57f, 0.61f);
         // Avoid inherited scale/rotation from MotorsportBooth. Placement is
         // expressed in camera viewport coordinates and is independent of booth.
         transform.SetParent(null, true);
@@ -101,7 +106,8 @@ public sealed class MotorsportPartInfoPanel : MonoBehaviour
         canvas.worldCamera = playerCamera;
 
         Image background = MakeImage("Background", canvasRect,
-            new Color(0.04f, 0.09f, 0.18f, 0.95f));
+            Color.white);
+        background.sprite = MakeRoundedSprite();
         SetRect((RectTransform)background.transform, new Vector2(0.5f, 0.5f),
             Vector2.zero, new Vector2(610f, 435f));
 
@@ -134,10 +140,40 @@ public sealed class MotorsportPartInfoPanel : MonoBehaviour
 
         TMP_Text closeHint = MakeText("Close Hint", canvasRect, 26f, FontStyles.Normal,
             new Color(0.68f, 0.82f, 1f));
-        closeHint.text = "Press B to close";
+        closeHint.text = "Press Grip to close";
         closeHint.alignment = TextAlignmentOptions.Right;
         SetRect((RectTransform)closeHint.transform, new Vector2(1f, 0f),
             new Vector2(-27f, 27f), new Vector2(285f, 40f));
+    }
+
+    private Sprite MakeRoundedSprite()
+    {
+        const int w = 610, h = 435;
+        const float radius = 24f, border = 4f;
+        roundedTexture = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        roundedTexture.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color32[w * h];
+        Color fill = new Color(0.04f, 0.09f, 0.18f, 0.96f);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float dx = Mathf.Abs(x + 0.5f - w * 0.5f) - (w * 0.5f - radius);
+                float dy = Mathf.Abs(y + 0.5f - h * 0.5f) - (h * 0.5f - radius);
+                float d = new Vector2(Mathf.Max(dx, 0), Mathf.Max(dy, 0)).magnitude + Mathf.Min(Mathf.Max(dx, dy), 0) - radius;
+                Color c = Color.Lerp(fill, Color.white, Mathf.Clamp01(d + border));
+                c.a *= Mathf.Clamp01(0.5f - d);
+                pixels[y * w + x] = c;
+            }
+        roundedTexture.SetPixels32(pixels);
+        roundedTexture.Apply(false, false);
+        roundedSprite = Sprite.Create(roundedTexture, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        return roundedSprite;
+    }
+
+    private void OnDestroy()
+    {
+        if (roundedSprite != null) Destroy(roundedSprite);
+        if (roundedTexture != null) Destroy(roundedTexture);
     }
 
     private static Image MakeImage(string name, Transform parent, Color color)

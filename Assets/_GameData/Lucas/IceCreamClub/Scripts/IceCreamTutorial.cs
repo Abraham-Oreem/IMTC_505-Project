@@ -62,6 +62,14 @@ public class IceCreamTutorial : MonoBehaviour
     private bool inZone;
     private bool warnedMissingZone;
 
+    [Header("Tutorial HUD Style")]
+    [SerializeField] private Color hudBackgroundColor = new Color(0.96f, 0.28f, 0.60f, 0.78f);
+    [SerializeField, Min(0f)] private float hudCornerRadius = 18f;
+    [SerializeField, Min(0f)] private float hudBorderWidth = 3f;
+    private Texture2D hudRoundedTexture;
+    private Sprite hudRoundedSprite;
+
+
     private static readonly string[] Messages =
     {
         "1/8  Pick up a CONE or CUP with Grip.",
@@ -157,7 +165,7 @@ public class IceCreamTutorial : MonoBehaviour
         UnityEngine.UI.Image bg = hudCanvas.GetComponent<UnityEngine.UI.Image>();
         if (bg != null)
         {
-            bg.color = new Color(0.96f, 0.28f, 0.60f, 0.78f);
+            ApplyRoundedHUDBackground(bg);
             bg.enabled = true;
         }
         instructionText.gameObject.SetActive(true);
@@ -170,6 +178,49 @@ public class IceCreamTutorial : MonoBehaviour
         if (showTargetArrow) CreateArrow();
         UpdateVisibility();
         Debug.Log("[IceCreamTutorial] HUD active, stage " + (stage + 1) + "/8. Arrow " + (showTargetArrow ? "on" : "off") + ".", this);
+    }
+
+    // Build the same transparent, rounded white-edge treatment as the Motorsport
+    // intro, retaining the Ice Cream HUD's existing pink fill and layout.
+    private void ApplyRoundedHUDBackground(UnityEngine.UI.Image bg)
+    {
+        if (hudRoundedSprite == null)
+        {
+            Rect rect = bg.rectTransform.rect;
+            int width = Mathf.Clamp(Mathf.RoundToInt(rect.width), 2, 2048);
+            int height = Mathf.Clamp(Mathf.RoundToInt(rect.height), 2, 2048);
+            // The current prefab is 700 x 100 UI units. Keep the original bounds.
+            float radius = Mathf.Clamp(hudCornerRadius, 0f, Mathf.Min(width, height) * 0.5f);
+            float border = Mathf.Clamp(hudBorderWidth, 0f, Mathf.Min(width, height) * 0.5f);
+            hudRoundedTexture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            hudRoundedTexture.name = "IceCreamTutorial_RoundedWhiteBorder";
+            hudRoundedTexture.wrapMode = TextureWrapMode.Clamp;
+            hudRoundedTexture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float dx = Mathf.Abs(x + 0.5f - width * 0.5f) - (width * 0.5f - radius);
+                    float dy = Mathf.Abs(y + 0.5f - height * 0.5f) - (height * 0.5f - radius);
+                    float d = new Vector2(Mathf.Max(dx, 0f), Mathf.Max(dy, 0f)).magnitude
+                        + Mathf.Min(Mathf.Max(dx, dy), 0f) - radius;
+                    float edge = border > 0f ? Mathf.Clamp01(d + border + 0.5f) : 0f;
+                    Color color = Color.Lerp(hudBackgroundColor, Color.white, edge);
+                    color.a *= Mathf.Clamp01(0.5f - d);
+                    pixels[y * width + x] = color;
+                }
+            }
+            hudRoundedTexture.SetPixels32(pixels);
+            hudRoundedTexture.Apply(false, true);
+            hudRoundedSprite = Sprite.Create(hudRoundedTexture,
+                new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f),
+                100f, 0, SpriteMeshType.FullRect);
+        }
+        bg.sprite = hudRoundedSprite;
+        bg.type = UnityEngine.UI.Image.Type.Simple;
+        bg.preserveAspect = false;
+        bg.color = Color.white; // The sprite itself contains the pink fill and white border.
     }
 
     private void LateUpdate()
@@ -208,6 +259,8 @@ public class IceCreamTutorial : MonoBehaviour
             input.LeftSecondaryPressed -= DismissWithY;
         }
         if (arrow != null) Destroy(arrow);
+        if (hudRoundedSprite != null) Destroy(hudRoundedSprite);
+        if (hudRoundedTexture != null) Destroy(hudRoundedTexture);
         // HUD was detached at runtime so it must be disposed of explicitly.
         if (hudCanvas != null && hudCanvas.transform.parent == null) Destroy(hudCanvas.gameObject);
     }

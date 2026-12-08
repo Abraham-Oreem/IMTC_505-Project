@@ -47,7 +47,8 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
         if (!shader) { Debug.LogWarning("[Tutorial Clubs] No supported marker shader.",this); return; }
         if (!material) material=new Material(shader);
         if (!haloMaterial) haloMaterial=new Material(shader);
-        if(hdr) { material.SetFloat("_Intensity",3.2f); haloMaterial.SetFloat("_Intensity",1.6f); }
+        // Keep the pastel-yellow hue visible instead of washing it out to white.
+        if(hdr) { material.SetFloat("_Intensity",1.15f); haloMaterial.SetFloat("_Intensity",1.0f); }
         // Render the broad halo first, then the brighter, solid core.
         haloMaterial.renderQueue=3000; material.renderQueue=3001;
         var sceneClubs=FindObjectsByType<ClubBase>(FindObjectsSortMode.None);
@@ -94,7 +95,7 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
             case ClubID.IceCream: return iceHeight;
             case ClubID.TableTennis: return baseHeight-1.6f;
             case ClubID.Cornhole: return 9f;
-            case ClubID.Motorsport: return 7f;
+            case ClubID.Motorsport: return 6f;
             case ClubID.Archery: return baseHeight+3.2f;
             default: return height;
         }
@@ -133,6 +134,11 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
         line.sharedMaterial=material; line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off; line.receiveShadows=false; return line;
     }
     static void ColorLine(LineRenderer line,Color c) {line.startColor=line.endColor=c;}
+    static Color BeaconYellow(float alpha) {
+        Color c=CampusTutorial.Gold;
+        c.a=alpha;
+        return c;
+    }
     static void Circle(LineRenderer line,Vector3 center,float radius) {
         for(int j=0;j<line.positionCount;j++) {float a=j*2*Mathf.PI/line.positionCount;line.SetPosition(j,center+new Vector3(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius));}
     }
@@ -191,11 +197,11 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
             float elapsed=m.visualSeconds;
             float wave=Mathf.Repeat(elapsed*.72f,1); float breathe=.5f+.5f*Mathf.Sin(elapsed*3.8f);
             Vector3 floor=m.ground+Vector3.up*.055f;
-            Circle(m.ring,floor,Mathf.Lerp(.1f,1.45f,rise)*(.96f+.04f*breathe)*(retracting?Mathf.Clamp01(rise*10f):1f)); ColorLine(m.ring,new Color(1,.87f,.22f,rise));
-            Circle(m.pulse,floor+Vector3.up*.009f,Mathf.Lerp(.85f,2.5f,wave)*rise); ColorLine(m.pulse,new Color(1,.8f,.12f,(1-wave)*rise*.7f));
+            Circle(m.ring,floor,Mathf.Lerp(.1f,1.45f,rise)*(.96f+.04f*breathe)*(retracting?Mathf.Clamp01(rise*10f):1f)); ColorLine(m.ring,BeaconYellow(rise));
+            Circle(m.pulse,floor+Vector3.up*.009f,Mathf.Lerp(.85f,2.5f,wave)*rise); ColorLine(m.pulse,BeaconYellow((1-wave)*rise*.7f));
             Vector3 end=floor+Vector3.up*(m.height*rise+.18f*breathe*rise);
-            m.beam.SetPosition(0,floor); m.beam.SetPosition(1,end); ColorLine(m.beam,new Color(1,.75f,.055f,(.88f+.12f*breathe)*rise));
-            m.beamHalo.SetPosition(0,floor); m.beamHalo.SetPosition(1,end); ColorLine(m.beamHalo,new Color(1,.72f,.08f,(.25f+.12f*breathe)*rise));
+            m.beam.SetPosition(0,floor); m.beam.SetPosition(1,end); ColorLine(m.beam,BeaconYellow((.88f+.12f*breathe)*rise));
+            m.beamHalo.SetPosition(0,floor); m.beamHalo.SetPosition(1,end); ColorLine(m.beamHalo,BeaconYellow((.25f+.12f*breathe)*rise));
             float scale=labelScale*Mathf.Clamp(Vector3.Distance(head.position,end)/12f,1,8f);
             Vector3 labelPos=end+Vector3.up*((.45f+78f*scale)*(retracting?rise:1f));
             Vector3 facing=labelPos-head.position; facing.y=0;
@@ -209,7 +215,7 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
             m.group.alpha=rise;
             Vector3 side=rot*Vector3.right*(.43f*(retracting?rise:1f));
             float arrowHeight=.43f*(retracting?rise:1f);
-            m.chevron.SetPosition(0,end-side+Vector3.up*arrowHeight); m.chevron.SetPosition(1,end); m.chevron.SetPosition(2,end+side+Vector3.up*arrowHeight); ColorLine(m.chevron,new Color(1,.86f,.2f,rise));
+            m.chevron.SetPosition(0,end-side+Vector3.up*arrowHeight); m.chevron.SetPosition(1,end); m.chevron.SetPosition(2,end+side+Vector3.up*arrowHeight); ColorLine(m.chevron,BeaconYellow(rise));
     }
     public void Clear() {
         retracting=false; retractElapsed=0f;

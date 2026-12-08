@@ -68,6 +68,8 @@ public static class MotorsportCockpitSetupWizard
         Assign(so, "playerLocomotion", locomotion);
         Assign(so, "playerCamera", camera);
         Assign(so, "partInfoPanel", booth.GetComponentInChildren<MotorsportPartInfoPanel>(true));
+        so.FindProperty("enterRangeMeters").floatValue = 4f;
+        so.FindProperty("allowEnterFromAnywhere").boolValue = false;
         so.ApplyModifiedProperties();
 
         // The dashboard is an inactive static object until the visitor sits down.
@@ -80,7 +82,7 @@ public static class MotorsportCockpitSetupWizard
             "Created/reused DriverSeatPoint and both cockpit UIs.\n" +
             "Pedal instructions and dashboard are hidden until seated.\n\n" +
             "Check DriverSeatPoint position/rotation and the dashboard's placement in Scene view.\n" +
-            "RIGHT GRIP enters/exits; B also exits. Right Trigger=Throttle; Left Trigger=Brake.\n" +
+            "A enters within 4 m and exits while seated; right Grip closes part introductions. Right Trigger=Throttle; Left Trigger=Brake.\n" +
             "Save Scene (Ctrl+S), then Build & Run on Quest 2.", "OK");
     }
 

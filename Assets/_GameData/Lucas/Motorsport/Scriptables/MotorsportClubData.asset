@@ -16,18 +16,21 @@ MonoBehaviour:
   logo: {fileID: 21300000, guid: 5081f4648d2df3e41b1a1d5ab9176eea, type: 3}
   title: UBCO Motorsport
   instructions:
-  - title: UBCO Motorsport
+  - title: 'Welcome to the Motorsport Club!'
     photo: {fileID: 21300000, guid: de80fb27f52e56b408585df0bfefcf07, type: 3}
-    instructionText: 'Explore the UBCO Motorsport race car in VR. Discover its six major components, learn how they work, and experience the driver''s seat through interactive controls.
-
-
-      To complete the Motorsport Club experience, you must explore and view the introductions of all six car components.'
-  - title: UBCO Motorsport
+    instructionText: 'Explore the UBCO Motorsport race car in VR and discover its six major components.'
+  - title: 'Your Challenge'
+    photo: {fileID: 21300000, guid: 09a0f09bddb34341b7ff161a060f964e, type: 3}
+    instructionText: 'Open the introductions of all six car components to complete the club. The cockpit is an optional experience.'
+  - title: 'Explore the Car'
     photo: {fileID: 21300000, guid: 6efccf2721b7fd04cbefad2c7e987f9d, type: 3}
-    instructionText: Hold the right Trigger to point at different car components. Press A to open the selected component's introduction, and press B to close it.
-  - title: UBCO Motorsport
+    instructionText: 'Hold the right Trigger to aim at a car component. While holding it, press the right Grip to open the introduction. Release the Grip, then press it again to close the introduction.'
+  - title: 'Enter the Cockpit'
+    photo: {fileID: 21300000, guid: c0fcdb94be154a93b3a2ce50d9ed6a33, type: 3}
+    instructionText: 'Move within 4 metres of the driver seat and press A. Press A again to exit the cockpit.'
+  - title: 'Experience the Driver''s Seat'
     photo: {fileID: 21300000, guid: f44d06870d75dad4fa82e0d7ada8cb4a, type: 3}
-    instructionText: Press the right Grip to enter the cockpit. Use the right Trigger to simulate acceleration and the left Trigger to brake. Watch the RPM gauge respond to your inputs. Press Grip again or B to exit.
+    instructionText: 'Hold the right Trigger to simulate acceleration and the left Trigger to brake. Watch the RPM gauge respond. Press A to exit.'
   completionText:
     title: Congratulations!
     photo: {fileID: 21300000, guid: 9269e99fd8fe3d64d819e19e34f183e9, type: 3}
