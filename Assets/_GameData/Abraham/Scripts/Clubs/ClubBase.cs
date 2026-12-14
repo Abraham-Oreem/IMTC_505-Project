@@ -20,6 +20,7 @@ public abstract class ClubBase : MonoBehaviour
     public ClubData Data => data;
     protected bool PlayerInZone => playerInZone;
     protected virtual bool MusicStartsWithChallenge => false;
+    protected virtual bool LocksPlayer => true;
 
     protected ClubState state = ClubState.Idle;
     public ClubState State => state;
@@ -35,8 +36,14 @@ public abstract class ClubBase : MonoBehaviour
         if (clubTitle != null)
             clubTitle.text = data.title;
 
-        if (GameManager.Instance.IsClubComplete(data.id))
+        if (GameProgress.IsChallengeComplete(data.id))
             state = ClubState.Complete;
+        if (GameProgress.TryGetClubScore(data.id, out int[] saved))
+        {
+            RestoreProgress(saved);
+            if (state != ClubState.Complete)
+                state = ClubState.Active;
+        }
         GameManager.Instance.VRInput.RightSecondaryPressed += OnConfirmPressed;
         foreach (Image item in logos)
         {
@@ -46,6 +53,7 @@ public abstract class ClubBase : MonoBehaviour
 
     protected virtual void OnDestroy()
     {
+        SaveProgress();
         if (AudioManager.Instance != null && data != null)
             AudioManager.Instance.ExitClub(data.id);
         if (GameManager.Instance != null)
@@ -88,6 +96,7 @@ public abstract class ClubBase : MonoBehaviour
     protected virtual void OnPlayerExitZone()
     {
         playerInZone = false;
+        SaveProgress();
         if (AudioManager.Instance != null)
             AudioManager.Instance.ExitClub(data.id);
         if (infoPanel != null && infoPanel.gameObject.activeSelf)
@@ -211,8 +220,29 @@ public abstract class ClubBase : MonoBehaviour
 
     protected virtual void OnActivityAccepted()
     {
-        GameManager.Instance.player.LockPlayerAt(playingZone.transform.position,true,true);
+        if (LocksPlayer && playingZone != null)
+            GameManager.Instance.player.LockPlayerAt(playingZone.transform.position,true,true);
     }
+
+    protected void SaveProgress()
+    {
+        if (data == null) return;
+        if (state != ClubState.Active && state != ClubState.Complete) return;
+        int[] values = CaptureProgress();
+        if (values != null)
+            GameProgress.SaveClubScore(data.id, values);
+    }
+
+    protected bool HasInteracted => data != null && GameProgress.IsComplete(data.id);
+
+    protected void MarkInteracted()
+    {
+        if (data == null || GameManager.Instance == null) return;
+        GameManager.Instance.MarkClubComplete(data.id);
+    }
+
+    protected virtual int[] CaptureProgress() => null;
+    protected virtual void RestoreProgress(int[] values) { }
     protected virtual void OnInstructionsCompleted() { }
 
     /// <summary>Called when the player presses B to close the completion panel (i.e. chooses to keep playing).</summary>
@@ -245,8 +275,11 @@ public abstract class ClubBase : MonoBehaviour
         state = ClubState.Complete;
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlayOneShot(SoundID.ClubComplete);
-        GameManager.Instance.MarkClubComplete(data.id);
-        GameManager.Instance.player.EnableMovement();
+        GameProgress.MarkChallengeComplete(data.id);
+        MarkInteracted();
+        if (LocksPlayer)
+            GameManager.Instance.player.EnableMovement();
+        SaveProgress();
         if (playerInZone)
             ShowCompletion();
     }

@@ -25,6 +25,11 @@ public class ArcheryBow : GrabbableObject
     [SerializeField] private float maxSpeed = 34f;
     [SerializeField] private float reloadTime = 0.5f;
 
+    [Header("Return")]
+    [SerializeField] private float groundReturnTime = 5f;
+
+    private float droppedTimer;
+
     public event Action<ArcheryArrow> ArrowShot;
 
     public bool IsDrawing => drawing;
@@ -168,6 +173,26 @@ public class ArcheryBow : GrabbableObject
         }
 
         UpdateString();
+        UpdateDroppedReturn();
+    }
+
+    private void UpdateDroppedReturn()
+    {
+        bool awayFromRack = (transform.position - startPosition).sqrMagnitude > 0.01f;
+        bool resting = rb == null || rb.isKinematic || rb.linearVelocity.sqrMagnitude < 0.04f;
+
+        if (IsHeld || !awayFromRack || !resting)
+        {
+            droppedTimer = 0f;
+            return;
+        }
+
+        droppedTimer += Time.deltaTime;
+        if (droppedTimer < groundReturnTime) return;
+
+        droppedTimer = 0f;
+        PlaySound(SoundID.ItemReturn);
+        ReturnToRack();
     }
 
     protected override void FixedUpdate()

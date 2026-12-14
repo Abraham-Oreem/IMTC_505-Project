@@ -13,6 +13,7 @@ public class HandInteractor : MonoBehaviour
     [SerializeField] private float rayLength = 10f;
     [SerializeField] private float rayWidth = 0.005f;
     [SerializeField] private LayerMask rayLayers = ~0;
+    [SerializeField] private bool alwaysShowRay = true;
 
     [Header("Throw")]
     [SerializeField] private int velocityFrames = 6;
@@ -38,7 +39,8 @@ public class HandInteractor : MonoBehaviour
         rayLine.endWidth = rayWidth;
         rayLine.startColor = Color.white;
         rayLine.endColor = Color.white;
-        rayLine.enabled = false;
+        isPointing = alwaysShowRay;
+        rayLine.enabled = alwaysShowRay;
     }
 
     private void Start()
@@ -86,10 +88,44 @@ public class HandInteractor : MonoBehaviour
         Vector3 localPosition = playSpace.InverseTransformPoint(transform.position);
         tracker.Track(localPosition, Time.deltaTime);
 
-        if (isPointing && held == null)
+        if (held != null) return;
+
+        if (isPointing && !IsRaySuppressed())
         {
+            if (!rayLine.enabled) rayLine.enabled = true;
             UpdateRay();
         }
+        else if (rayLine.enabled)
+        {
+            rayLine.enabled = false;
+            SetTarget(null, null);
+        }
+    }
+
+    private static readonly System.Collections.Generic.List<HandInteractor> allHands =
+        new System.Collections.Generic.List<HandInteractor>();
+
+    private void OnEnable()
+    {
+        if (!allHands.Contains(this)) allHands.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        allHands.Remove(this);
+    }
+
+    private bool IsRaySuppressed()
+    {
+        if (hand == Hand.Right && GameManager.Instance != null &&
+            GameManager.Instance.player != null && GameManager.Instance.player.IsTeleportRayVisible)
+            return true;
+
+        foreach (HandInteractor other in allHands)
+            if (other != null && other.held is ArcheryBow)
+                return true;
+
+        return false;
     }
 
     public bool IsHoldingSomething => held != null;
@@ -144,6 +180,7 @@ public class HandInteractor : MonoBehaviour
 
     private void StopPointing()
     {
+        if (alwaysShowRay) return;
         isPointing = false;
         rayLine.enabled = false;
         SetTarget(null, null);

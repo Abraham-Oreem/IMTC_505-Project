@@ -49,6 +49,17 @@ public class ArcheryClub : ClubBase
 
     protected override bool MusicStartsWithChallenge => true;
 
+    protected override bool LocksPlayer => false;
+
+    protected override int[] CaptureProgress() => new[] { score, arrowsShot, hits };
+
+    protected override void RestoreProgress(int[] values)
+    {
+        if (values.Length > 0) score = values[0];
+        if (values.Length > 1) arrowsShot = values[1];
+        if (values.Length > 2) hits = values[2];
+    }
+
     protected override bool CheckCompletion() => score >= pointsToWin;
 
     protected override void OnPlayerEnterZone()
@@ -62,17 +73,6 @@ public class ArcheryClub : ClubBase
         }
     }
 
-    protected override void OnPlayerExitZone()
-    {
-        base.OnPlayerExitZone();
-
-        if (bow == null) return;
-
-        if (bow.IsHeld && AudioManager.Instance != null)
-            AudioManager.Instance.PlayOneShot(SoundID.ItemReturn);
-
-        bow.ReturnToRack();
-    }
 
     protected override string GetCompletionBody()
     {
@@ -82,6 +82,8 @@ public class ArcheryClub : ClubBase
 
     private void OnArrowShot(ArcheryArrow arrow)
     {
+        if (!HasInteracted) MarkInteracted();
+
         arrows.Enqueue(arrow);
         while (arrows.Count > maxArrowsInWorld)
         {
