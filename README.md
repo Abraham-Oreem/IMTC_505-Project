@@ -10,8 +10,7 @@ The experience combines immersive storytelling, interactive tutorials, and club 
 
 ## Gameplay Flow
 
-<img width="2240" height="684" alt="Gameplay_Flow_Loop" src="https://github.com/user-attachments/assets/15af95ea-8f05-4ea7-9dc6-66d8caea3f7e" />
-
+**Initial Room → Interactive Journal → Courtyard Tutorial → Club Exploration → Return to Room**
 
 ### Initial Room
 
@@ -87,6 +86,8 @@ Players can also enter a virtual cockpit and experience throttle and brake contr
   <img width="65%" alt="UBCO Motorsport race car exhibition" src="https://github.com/user-attachments/assets/d3a260ef-1605-42e6-ad5a-9d40014e1206" />
 </p>
 
+**Gameplay Video:** [Watch the UBCO Motorsport demonstration on YouTube](https://youtu.be/0djLDs0xMyQ)
+
 ### UBCO Ice Cream Club
 
 Players create customized desserts at a virtual ice cream stand. They begin by selecting a cone or cup, then use an ice cream scoop to combine different flavors, with up to three scoops per serving. Players can add toppings by turning over and shaking topping containers, as well as picking up fruit and other decorations.
@@ -98,6 +99,8 @@ Completed ice creams are placed in available spaces on the display counter. A de
 <p align="center">
   <img width="65%" alt="UBCO Ice Cream Club preparation station" src="https://github.com/user-attachments/assets/577a0834-bed9-4af9-9918-583912334388" />
 </p>
+
+**Gameplay Video:** [Watch the UBCO Ice Cream Club demonstration on YouTube](https://youtu.be/AFiyxpk5hUk)
 
 *Image note: Some room and club images were edited from Unity scene screenshots using AI-assisted cleanup and brightness adjustments. Minor details may differ from the actual in-game visuals.*
 
