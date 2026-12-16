@@ -32,6 +32,7 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
         retractDuration=Mathf.Max(.1f,seconds); retractElapsed=0f; retracting=true;
         foreach(var m in markers) m.retractStart=1-Mathf.Pow(1-Mathf.Clamp01(m.riseSeconds/RiseSeconds),3);
     }
+    public float LabelMaxTiltDegrees { get; set; } = 30f;
     public int Count => markers.Count;
     public int RevealedCount { get { int n=0; foreach(var m in markers) if(m.activated && m.riseSeconds>=RiseSeconds) n++; return n; } }
     public bool RevealFinished => RevealedCount == Count;
@@ -204,9 +205,9 @@ public sealed class CampusTutorialClubReveal : MonoBehaviour
             m.beamHalo.SetPosition(0,floor); m.beamHalo.SetPosition(1,end); ColorLine(m.beamHalo,BeaconYellow((.25f+.12f*breathe)*rise));
             float scale=labelScale*Mathf.Clamp(Vector3.Distance(head.position,end)/12f,1,8f);
             Vector3 labelPos=end+Vector3.up*((.45f+78f*scale)*(retracting?rise:1f));
-            Vector3 facing=labelPos-head.position; facing.y=0;
-            if(facing.sqrMagnitude<.001f) facing=Vector3.forward;
-            Quaternion rot=Quaternion.LookRotation(facing.normalized,Vector3.up);
+            // Face the player's eyes vertically as well as horizontally.
+            // Keep the billboard upright and cap its tilt for readability.
+            Quaternion rot=CampusTutorial.FaceViewer(labelPos,head.position,head.forward,LabelMaxTiltDegrees);
             m.label.SetPositionAndRotation(labelPos,rot);
             // Increase angular legibility for distant clubs, without oversized near markers.
             
