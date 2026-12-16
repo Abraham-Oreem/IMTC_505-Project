@@ -4,13 +4,14 @@
 
 ## Overview
 
-This project is a virtual reality (VR) campus experience developed in Unity, inspired by student life and campus clubs at UBC Okanagan (UBCO). Players take on the role of a new student, freely explore the campus, participate in club activities, and gradually build their own campus memories.
+Developed in Unity, this virtual reality (VR) experience introduces student life and campus clubs at UBC Okanagan (UBCO). Players take on the role of a new student, explore the campus, and participate in five club activities at their own pace.
 
-The experience combines immersive storytelling, interactive tutorials, and club activities to introduce campus life through active participation. As players explore the campus, their initially sparse student room gradually becomes more furnished and welcoming, turning their experiences into visible personal memories.
+Through interactive storytelling and hands-on activities, players build campus memories that are reflected in the gradual transformation of their student room.
 
 ## Gameplay Flow
 
-**Initial Room → Interactive Journal → Courtyard Tutorial → Club Exploration → Return to Room**
+<img width="2240" height="684" alt="Gameplay_Flow_Loop" src="https://github.com/user-attachments/assets/9c1aa241-8a5e-4e27-8dbf-85f33934fa47" />
+
 
 ### Initial Room
 
@@ -26,23 +27,25 @@ Explore the campus freely, participate in club activities, and track your progre
 
 ### Return to Room
 
-Return to the student room and discover new decorations, souvenirs, and changes in background music as club activities are completed.
+Return to the student room at any time to see how completed activities change its decorations and background music.
 
 ## Interactive Experiences
 
-The project includes six main experience modules: an initial room that provides storytelling and progress feedback, and five campus clubs with distinct interactive activities.
+Explore the student room and five campus clubs, each offering a distinct interactive experience.
 
 ### Initial Room
 
-The initial room serves as both the starting point of the story and the personal space players return to after exploring the campus. Players can pick up and open an interactive journal, turn its pages, read the story, and interact with a campus photograph to trigger an immersive scene transition.
+The student room is both the starting point of the story and a personal space to return to. Players can open an interactive journal, turn its pages, and interact with a campus photograph to enter the courtyard.
 
-As players complete club activities, furniture, souvenirs, and photographs gradually appear. Lighting and background music also change with exploration progress, allowing players to see how their campus experiences transform their personal space.
+As players complete club activities, new furniture, souvenirs, and photographs appear. Lighting and background music also change, reflecting their progress through the campus experience.
 
 <p align="center">
   <img width="48%" alt="Initial room before exploration" src="https://github.com/user-attachments/assets/b059f6a5-e763-4dae-9d72-ee3fc443b046" />
   <img width="48%" alt="Student room after exploration" src="https://github.com/user-attachments/assets/f93c64cc-4dd5-43c1-9a8e-b493591d9a16" />
 </p>
 <p align="center"><em>The room before (left) and after (right) campus exploration.</em></p>
+
+**Gameplay Video:** [Watch the Initial Room demonstration on YouTube](https://youtu.be/FxShMpaLtPE)
 
 ### Cornhole Club
 
