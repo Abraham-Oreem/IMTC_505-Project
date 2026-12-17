@@ -12,7 +12,6 @@ Through interactive storytelling and hands-on activities, players build campus m
 
 <img width="2240" height="684" alt="Gameplay_Flow_Loop" src="https://github.com/user-attachments/assets/9c1aa241-8a5e-4e27-8dbf-85f33934fa47" />
 
-
 ### Initial Room
 
 Learn basic VR controls, explore the student room, and enter the campus through an interactive journal.
@@ -57,6 +56,8 @@ Players grab beanbags and throw them toward a cornhole board using natural hand 
   <img width="65%" alt="Cornhole Club gameplay" src="https://github.com/user-attachments/assets/cf72ddd9-018e-4c77-a0da-257ae32a663a" />
 </p>
 
+**Gameplay Video:** [Watch the Cornhole Club demonstration on YouTube](https://youtu.be/-fg5fYciVO8)
+
 ### Table Tennis Club
 
 Players use a virtual paddle to play against an AI opponent. Pressing the A button initiates a serve from the opponent, and players swing their controller to return the ball. The system tracks successful returns, misses, and the longest rally, providing real-time performance feedback.
@@ -67,6 +68,8 @@ Players use a virtual paddle to play against an AI opponent. Pressing the A butt
   <img width="65%" alt="Table Tennis Club gameplay" src="https://github.com/user-attachments/assets/ea1d2d5d-5e20-41a3-a9bf-338c56d64136" />
 </p>
 
+**Gameplay Video:** [Watch the Table Tennis Club demonstration on YouTube](https://youtu.be/9oO28iTN3vc)
+
 ### Archery Club
 
 Players operate a virtual bow using both hands to draw, aim, and release arrows. Points are awarded according to the area of the target hit by each arrow. Individual shot results and cumulative scores provide feedback to help players improve their technique.
@@ -76,6 +79,8 @@ Players operate a virtual bow using both hands to draw, aim, and release arrows.
 <p align="center">
   <img width="65%" alt="Archery Club gameplay" src="https://github.com/user-attachments/assets/45fbaddf-4e67-4f74-841c-07b17f0dd257" />
 </p>
+
+**Gameplay Video:** [Watch the Archery Club demonstration on YouTube](https://youtu.be/M46NQw5dNxw)
 
 ### UBCO Motorsport
 
